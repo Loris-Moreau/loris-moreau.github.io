@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Obradex Engine - Rendering</title>
+    <link rel="icon" type="image/webp" href="../Images/Showcase/BitEngine-4.webp">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Loris Moreau">
+    <meta name="description" content="How Obradex renders a 320x180 buffer with Bayer ordered dithering and palette quantisation, then upscales it with nearest-neighbour filtering.">
+    <link rel="canonical" href="https://loris-moreau.github.io/Blog/Obradex-2-Rendering.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Obradex Engine - Rendering">
+    <meta property="og:description" content="How Obradex renders a 320x180 buffer with Bayer ordered dithering and palette quantisation, then upscales it with nearest-neighbour filtering.">
+    <meta property="og:url" content="https://loris-moreau.github.io/Blog/Obradex-2-Rendering.html">
+
+    <link rel="stylesheet" href="../Styles/style.css">
+    <link rel="stylesheet" href="../Styles/Code-Quote.css">
+</head>
+
+<body>
+<main id="BlogPost" class="post">
+    <header>
+        <nav style="margin: 0 auto 2em auto;">
+            <ul>
+                <li><a href="../Blog.html">Back</a></li>
+                <li><a href="../index.html">Main</a></li>
+                <li><a href="../Blog.html">Blog</a></li>
+                <li><a href="../Resources.html">Resources</a></li>
+            </ul>
+        </nav>
+
+        <div class="flex-container">
+            <div class="text-container">
+                <h1 style="padding-top: 0">Obradex Engine: Rendering</h1>
+                <p>A 320 × 180 buffer, an 8 × 8 Bayer matrix and a small palette: how the Obra Dinn look is made.</p>
+                <p>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ObradexEngine" class="cta-button">GitHub Repository</a>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/DOCUMENTATION.md" class="cta-button secondary">Documentation</a>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: dodgerblue">The trick is smaller than it looks</h2>
+
+        <p>The whole pixel-art look is one decision: render the world into a 320 × 180 framebuffer, then draw that texture on a full-screen quad with <code>GL_NEAREST</code> filtering. At 1280 × 720 that is a clean 4:1 upscale with no interpolation. Everything else (dither, palette, vignette, scanlines) is a post-process on that small image. UI (crosshair, prompts, inventory, editor) is drawn afterwards at native resolution, so text stays sharp.</p>
+
+        <figure>
+            <img width="65%" loading="lazy" src="../Images/Showcase/BitEngine-3.webp" alt="Obradex Engine view 3" />
+        </figure>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">One frame</h2>
+
+        <ol>
+            <li><strong>BeginCapture:</strong> bind the low-res FBO, clear colour and depth.</li>
+            <li><strong>RenderWorld:</strong> Blinn-Phong with one directional light and up to 8 point lights; for each active entity with a mesh and a transform, upload model matrix and material, draw.</li>
+            <li><strong>EndCapture:</strong> unbind.</li>
+            <li><strong>Present:</strong> bind the default framebuffer and run the post-process shader on a full-screen quad: contrast and brightness, optional greyscale, Bayer 8 × 8 ordered dither, palette quantisation, vignette, optional scanlines.</li>
+            <li><strong>EditorUI::Render:</strong> ImGui at native resolution.</li>
+        </ol>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Dither and palette</h2>
+
+        <p>Ordered dithering compares each pixel's brightness against a threshold taken from a small repeating matrix (here 8 × 8, the Bayer matrix) before quantising. The result is a regular, stable pattern instead of noise, which is why it reads as engraving or newsprint and does not shimmer when the camera moves.</p>
+        <p>After the dither the colour is snapped to the nearest entry of a palette of 2 to 32 colours. "Obra Dinn mode" forces greyscale first, so a 2-colour palette gives the black-and-white woodcut look. All of it is exposed as sliders in the Renderer tab, with presets (Obra Dinn, 8-bit, Bright Colored, Dark Colored).</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>PostProcessSettings</p></div>
+                <div class="Sconsole">
+<pre><code>PostProcessSettings&amp; pp = renderer.GetPostProcess().Settings();
+
+// Obra Dinn look
+pp.obraDinnMode   = true;
+pp.ditherStrength = 1.6f;
+pp.paletteSize    = 2;
+pp.contrast       = 1.8f;
+
+// 8-bit colour look
+pp.obraDinnMode   = false;
+pp.paletteSize    = 16;
+pp.scanlines      = true;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <figure>
+            <img width="65%" loading="lazy" src="../Images/Showcase/BitEngine-5.webp" alt="Obradex Engine view 5" />
+        </figure>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Lighting and fog</h2>
+
+        <p>Lighting is deliberately simple: Blinn-Phong, one sun (direction and colour), a constant ambient term and up to 8 point lights, each with colour, radius and intensity. Candles and fires are point lights whose intensity is modulated by a sum of sines, which looks less mechanical than a single sine. Exponential distance fog (density and colour tunable in the editor) blends far geometry towards a colour.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Never stretch: the letterbox</h2>
+
+        <p>A fixed 16:9 buffer has to live in windows of any size. The first version stretched it to the window, which distorts the image as soon as the window is not an exact multiple of 320 × 180. The fix is to compute one uniform scale and centre the result:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Viewport for the blit (the maths)</p></div>
+                <div class="Sconsole">
+<pre><code>scale = min(windowW / renderW, windowH / renderH)
+vpW   = renderW * scale
+vpH   = renderH * scale
+vpX   = (windowW - vpW) / 2
+vpY   = (windowH - vpH) / 2
+// clear the whole window to black first: that paints the bars</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>Two traps hid behind this. Dear ImGui leaves <code>GL_SCISSOR_TEST</code> enabled after drawing, so the next frame's <code>glClear</code> was clipped to ImGui's last rectangle and the bars kept stale pixels. And the framebuffer-size callback must not call <code>glViewport</code> itself, or it can override the low-res capture viewport mid-frame. Details in <a href="Obradex-3-Bugs.html">part 3</a>.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Textures and billboards</h2>
+
+        <p><code>TextureManager</code> returns a 1 × 1 white texture when a file fails to load, so a missing asset shows up as a white surface instead of a crash. Meshes have three UV modes: <strong>Stretch</strong> (0..1 once, the default), <strong>Tile</strong> (a fixed repeat count, independent of scale) and <strong>Fit</strong> (keeps the texture's aspect ratio and tiles the other axis).</p>
+        <p>Billboards are camera-facing quads, optionally locked to the Y axis for sign-pole behaviour. They draw after opaque geometry with depth test on (so walls hide them) and depth write off (so they never occlude each other).</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">What is missing</h2>
+
+        <p>No shadows yet (a single directional shadow map is planned), no normal maps, no skeletal animation.</p>
+        <p>Previous: <a href="Obradex-1-Architecture.html">architecture</a>. Next: <a href="Obradex-3-Bugs.html">the bugs</a>.</p>
+
+    </section>
+
+    <footer>
+        <p style="color: var(--text-color-bright);">08-12-2026</p>
+    </footer>
+</main>
+
+<div style="text-align:center; margin-top:1rem">
+    <a href="Obradex-1-Architecture.html" class="cta-button">Previous</a>
+    <a href="../Blog.html" class="cta-button secondary">Entries</a>
+    <a href="Obradex-3-Bugs.html" class="cta-button">Next</a>
+</div>
+
+</body>
+</html>
