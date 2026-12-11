@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Obradex Engine - The bugs that taught me the most</title>
+    <link rel="icon" type="image/webp" href="../Images/Showcase/BitEngine-4.webp">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Loris Moreau">
+    <meta name="description" content="Dev log of Obradex engine bugs: input polling order, edge-triggered input in a fixed timestep, dangling pointers, camera lean maths, viewport traps.">
+    <link rel="canonical" href="https://loris-moreau.github.io/Blog/Obradex-3-Bugs.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Obradex Engine - The bugs that taught me the most">
+    <meta property="og:description" content="Dev log of Obradex engine bugs: input polling order, edge-triggered input in a fixed timestep, dangling pointers, camera lean maths, viewport traps.">
+    <meta property="og:url" content="https://loris-moreau.github.io/Blog/Obradex-3-Bugs.html">
+
+    <link rel="stylesheet" href="../Styles/style.css">
+    <link rel="stylesheet" href="../Styles/Code-Quote.css">
+</head>
+
+<body>
+<main id="BlogPost" class="post">
+    <header>
+        <nav style="margin: 0 auto 2em auto;">
+            <ul>
+                <li><a href="../Blog.html">Back</a></li>
+                <li><a href="../index.html">Main</a></li>
+                <li><a href="../Blog.html">Blog</a></li>
+                <li><a href="../Resources.html">Resources</a></li>
+            </ul>
+        </nav>
+
+        <div class="flex-container">
+            <div class="text-container">
+                <h1 style="padding-top: 0">Obradex Engine: Bug Log</h1>
+                <p>Dead keyboard, double jumps, a camera lean that took several fixes: what each bug was and what it taught me.</p>
+                <p>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ObradexEngine" class="cta-button">GitHub Repository</a>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/DOCUMENTATION.md" class="cta-button secondary">Documentation</a>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: dodgerblue">A fix log is a good teacher</h2>
+
+        <p>The engine's <a href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/RoadmapAndIssues.md" target="_blank" rel="noopener">fix log</a> is long, and the same few lessons repeat. These are the bugs that taught me the most, roughly in the order they appear in the log. Code blocks are simplified sketches of the fixes, not copies of the source.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">1. The keyboard did nothing, the mouse worked</h2>
+
+        <p><code>glfwPollEvents()</code> was called at the end of the loop, after <code>Input::Update()</code> had already read <code>glfwGetKey()</code>. Key state only enters GLFW after polling, so every read returned last frame's value. The mouse worked because with a disabled cursor on Windows, <code>glfwGetCursorPos()</code> reads accumulated raw input directly. The fix was moving the poll to the top of the loop.</p>
+        <p><strong class="quote">Lesson: when one input device works and another does not, look at the order of calls before the code of the broken one.</strong></p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">2. IsKeyJustPressed fired on every frame a key was held</h2>
+
+        <p>The input snapshot used copy-then-overwrite on two buffers, then incremented the frame index. After the increment, queries read the buffer that had just been overwritten with stale data, so a held key looked like press then release on alternating frames. F1, Escape and Interact all toggled endlessly. The fix is flip-then-overwrite: switch the current buffer first and write only into it; the other slot then naturally keeps the previous frame.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Input::Update (sketch)</p></div>
+                <div class="Sconsole">
+<pre><code>m_cur = 1 - m_cur;                        // flip first
+for (int k = 0; k &lt; KEY_COUNT; ++k)
+    m_keys[m_cur][k] = glfwGetKey(window, k);  // only touch the current slot
+// previous frame = m_keys[1 - m_cur], untouched</code></pre>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">3. A crash inside Mesh::Draw()</h2>
+
+        <p>Entity records stored raw pointers into <code>std::vector</code> component storage. Any <code>push_back</code> that reallocated invalidated every earlier pointer, so by the first frame most records pointed at freed memory and <code>glBindVertexArray</code> through a dangling mesh crashed the driver. All six vectors are now reserved to 1024 entries before any entity exists. It works as long as the scene stays within that budget, and I documented the limit instead of pretending it is gone.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">4. The jump that sometimes needed two presses</h2>
+
+        <p>Because <code>Player::Update</code> runs inside the fixed-step accumulator, it can run two or three times per rendered frame, while <code>IsKeyJustPressed</code> stays true for the whole frame. On the first sub-step the jump fired; gravity moved the player up a little; collision then snapped them back to the floor and set <code>onGround</code> again; on the next sub-step the jump fired a second time, doubling the impulse. The result felt random. The fix is a latch: a <code>m_jumpConsumed</code> flag set when the jump is processed and cleared on landing or when the key is released.</p>
+        <p>Momentum had three more layers. Horizontal velocity was overwritten by input every frame, so a sprint-jump lost its speed immediately. The first fix capped air speed with <code>targetSpeed</code>, which falls through to walk speed for the in-air state, so it clamped 8 m/s to 2.25 m/s on the first air frame. The real fix records the horizontal speed at the moment of the jump into <code>m_airSpeedCap</code>, and a <code>jumpVelocityRetain</code> factor (default 0.85) keeps most of it. Air control is a small acceleration, not an override.</p>
+        <p><strong class="quote">Lesson: edge-triggered input and fixed timesteps do not mix without a latch.</strong></p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">5. Leaning: one rotation, several fixes</h2>
+
+        <p>The lean (Thief-style peek) was wrong in several different ways before it was right.</p>
+        <ul>
+            <li><strong>It precessed with yaw.</strong> <code>glm::rotate(M, angle, {0,0,1})</code> rotates around world +Z, which is only the screen's depth axis when facing -Z.</li>
+            <li><strong>Direction was inverted</strong> (a sign on the lean angle) and <strong>lean was lost while moving</strong> (it was gated on standing still).</li>
+            <li><strong>Head bob drifted</strong> because the eye offset used the pitched up vector, which has a forward component.</li>
+            <li><strong>Geometry distorted far from the origin.</strong> Right-multiplying the roll onto the full view matrix <code>V = R * T(-eye)</code> makes the rotation pivot on the world origin, so the eye swung through an arc.</li>
+        </ul>
+        <p>The final version rolls the orientation matrix before the translation is appended, around the camera's real forward axis:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Camera view with lean (sketch)</p></div>
+                <div class="Sconsole">
+<pre><code>glm::mat4 R = BuildOrientation(flatRight, upView, -m_forward); // what lookAt would build
+R = glm::rotate(R, lean, -m_forward);                         // roll around the true screen-depth axis
+glm::mat4 V = R * glm::translate(glm::mat4(1.f), -eye);       // translate last: the roll pivots on the eye</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p><strong class="quote">Lesson: in a view matrix, the order of rotation and translation decides the pivot, and the axis passed to <code>rotate</code> lives in the space the matrix maps from.</strong></p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">6. Window and viewport</h2>
+
+        <p>Maximising the window left the picture in the bottom-left corner. <code>GetWidth()</code> returned a cached size updated only by the framebuffer callback, which can be stale after minimise-then-maximise or DPI changes; the letterbox maths then used the old size. The getters now call <code>glfwGetFramebufferSize()</code> every time. Together with the ImGui scissor trap and the callback calling <code>glViewport</code> (part 2), that is three separate causes behind one symptom, which is why the fix log has three entries for "maximise".</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Still open</h2>
+
+        <p>Standing up from a crouch has no headroom check: the capsule shrinks correctly to 0.85 m, but releasing Ctrl does not sweep upward first, so you can stand inside a low ceiling. It needs an upward sweep before the transition back to <code>Standing</code>. The inventory UI also needs an alignment pass.</p>
+        <p>Previous: <a href="Obradex-2-Rendering.html">rendering</a>. Start of the series: <a href="Obradex-1-Architecture.html">architecture</a>.</p>
+
+    </section>
+
+    <footer>
+        <p style="color: var(--text-color-bright);">08-12-2026</p>
+    </footer>
+</main>
+
+<div style="text-align:center; margin-top:1rem">
+    <a href="Obradex-2-Rendering.html" class="cta-button">Previous</a>
+    <a href="../Blog.html" class="cta-button secondary">Entries</a>
+</div>
+
+</body>
+</html>
