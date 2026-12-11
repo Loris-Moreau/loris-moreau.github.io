@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Anneal - Understanding-first spaced learning</title>
+    <link rel="icon" type="image/webp" href="../Images/icon.webp">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Loris Moreau">
+    <meta name="description" content="Anneal: a TypeScript spaced-learning app with typed recall, FSRS scheduling, concept-graph gating, tiered answer grading and Git-distributed decks.">
+    <link rel="canonical" href="https://loris-moreau.github.io/Blog/Anneal.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Anneal - Understanding-first spaced learning">
+    <meta property="og:description" content="Anneal: a TypeScript spaced-learning app with typed recall, FSRS scheduling, concept-graph gating, tiered answer grading and Git-distributed decks.">
+    <meta property="og:url" content="https://loris-moreau.github.io/Blog/Anneal.html">
+
+    <link rel="stylesheet" href="../Styles/style.css">
+    <link rel="stylesheet" href="../Styles/Code-Quote.css">
+</head>
+
+<body>
+<main id="BlogPost" class="post">
+    <header>
+        <nav style="margin: 0 auto 2em auto;">
+            <ul>
+                <li><a href="../Blog.html">Back</a></li>
+                <li><a href="../index.html">Main</a></li>
+                <li><a href="../Blog.html">Blog</a></li>
+                <li><a href="../Resources.html">Resources</a></li>
+            </ul>
+        </nav>
+
+        <div class="flex-container">
+            <div class="text-container">
+                <h1 style="padding-top: 0">Anneal</h1>
+                <p>A learning app that tries to check understanding instead of recognition: typed answers, a concept graph and a grader that is measured, not trusted.</p>
+                <p>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/Anneal" class="cta-button">GitHub Repository</a>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/Anneal-Decks" class="cta-button secondary">Decks Repository</a>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: dodgerblue">Why not another flashcard app</h2>
+
+        <p>Plain flashcards tend to reward recognition: you see the front of a card and decide whether the back looks familiar. Anneal is built around the opposite goal, learning a subject fundamentally instead of memorising words. In practice that means typed recall (you write the answer), "understanding" cards (why, how, compare, predict, derive), and a concept graph that decides what you are allowed to see next.</p>
+        <p>It is a TypeScript monorepo with a CLI, a desktop app for deck authors and a web app for learners. This post is about the decisions that I think matter most: keeping the model on a short leash, grading in tiers, and measuring the grader honestly.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Layout</h2>
+
+        <ul>
+            <li><code>packages/core</code>: framework-free TypeScript. Deck schema, FSRS wrapper, tiered grading, prerequisite-gated queue, deck diff and validation, card quality gates.</li>
+            <li><code>packages/wiki</code>: a deterministic Wikipedia pre-pass, no LLM.</li>
+            <li><code>packages/cli</code>: <code>pnpm anneal wiki "Page title"</code> fetches a page and writes a deck folder.</li>
+            <li><code>packages/scorer</code>: the tier-2 key-point scorer (embedding retrieval plus NLI), a no-model lexical baseline and the calibration harness.</li>
+            <li><code>apps/desktop</code> (Electron workbench) and <code>apps/web</code> (the learner app).</li>
+        </ul>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Decks first, model second</h2>
+
+        <p>The Wikipedia pre-pass turns Parsoid HTML into a section tree and builds definition cloze cards, link-graph cloze cards, formula cards and prerequisite edges between concepts, without any model. It also writes a <code>report.json</code> listing every rejected sentence and why, which is how I tune the heuristics.</p>
+        <p>The LLM stage (<code>--llm</code>) is optional and constrained. One call per concept, only for concepts that have a passage. Each generated card must carry a reference answer, 2 to 4 rubric key points and an exact source quote, then pass deterministic gates: key points that do not start with a pronoun, each grounded in the passage, a self-contained question that does not leak its answer. Rejected cards and reasons go to the same report. Results are cached by model, prompt version, concept and passage, so changing a gate re-runs for free and never calls the model again; a failed concept is skipped, not fatal.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Generating a deck</p></div>
+                <div class="Sconsole">
+<pre><code>pnpm anneal wiki &quot;Photosynthesis&quot; --llm --dry-run   # plan + token estimate + first prompt, sends nothing
+pnpm anneal wiki &quot;Photosynthesis&quot; --llm --show      # generate (max 6 concepts, 3 cards each by default)
+pnpm anneal wiki &quot;Photosynthesis&quot; --llm --publish   # validate, then copy into ../Anneal-Decks</code></pre>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Grading in tiers</h2>
+
+        <p>A typed answer is graded by the cheapest method that is confident, and grading stops at the first confident tier:</p>
+        <ol>
+            <li><strong>String match</strong> (free).</li>
+            <li><strong>Local key-point scorer:</strong> embedding retrieval plus an NLI model, each rubric key point treated as a hypothesis the answer must entail.</li>
+            <li><strong>LLM judge</strong>, if enabled.</li>
+            <li><strong>Self-rating:</strong> whatever is still unsettled is rated by the learner, who can always overrule the scorer.</li>
+        </ol>
+        <p>A judge failure falls back to self-rating and never blocks a review. Formula cards are graded case-sensitively on normalised LaTeX, and anything that is not an exact match goes to self-rating rather than a guess.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Measuring the grader</h2>
+
+        <p>A grader that is wrong silently is worse than none, so the scorer ships with a calibration harness. It reports AUC per key point and per component (similarity, entailment), then sweeps tier-2 thresholds to settle as many answers locally as possible within a false-accept and false-reject budget, and writes <code>thresholds.json</code>.</p>
+        <p>What it found, in plain terms:</p>
+        <ul>
+            <li>Small NLI models give near-zero support both to terse correct answers and to genuinely missing points, so a confident "missing" is unreliable. Tier 2 therefore has two modes: symmetric (correct, partial, incorrect) and <strong>confirm-only</strong>, which settles only correct answers and sends everything else onwards. The sweep tries both.</li>
+            <li>Key points starting with a pronoun ("They occur in...") scored 0.00 against a correct answer, which became a card-quality gate: write short standalone claims with an explicit subject, one fact each.</li>
+            <li>Zero errors is not a result by itself. The report prints how many errors a clean run could still hide (a Wilson upper bound): with 47 wrong answers, 0 false accepts is compatible with a true rate of 7.6%.</li>
+        </ul>
+        <p>The starter set is 60 authored answers, enough for a smoke test and not for trust. The README says to collect about 200 real labelled answers before believing the numbers, and an infeasible calibration exits 0 because it is a finding (<code>--strict</code> makes it fail a script).</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Calibrating</p></div>
+                <div class="Sconsole">
+<pre><code>pnpm anneal calibrate run --scorer lexical   # baseline, no models
+pnpm anneal calibrate run                    # local embedding + NLI models
+pnpm anneal calibrate sweep --scores calibration/out/scores.json   # re-run the threshold search without models</code></pre>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Scheduling and gating</h2>
+
+        <p>Scheduling uses FSRS. A few rules are enforced in code rather than by convention:</p>
+        <ul>
+            <li>Content (<code>Deck</code>, <code>Card</code>) never holds scheduling data. Scheduling state is private and keyed by stable card id.</li>
+            <li>Prerequisite gating applies only to introducing new cards. Due reviews are never gated.</li>
+            <li>License checks run when publishing to the storage repo, not for local decks.</li>
+        </ul>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Distribution through Git</h2>
+
+        <p>Decks live in a separate repository, <a href="https://github.com/Loris-Moreau/Anneal-Decks" target="_blank" rel="noopener">Anneal-Decks</a>: content only, never scheduling data. Each deck is a folder with <code>meta.json</code> (provenance, license, a sha256 of the other files), <code>deck.jsonl</code> (one card per line) and <code>graph.json</code>. A push that touches <code>decks/</code> runs the same validator as the CLI, regenerates <code>index.json</code> and creates a dated tag and release. Clients pin to a tag and read through jsDelivr, so a client always reads a fixed version of a deck.</p>
+        <p>Licensing is explicit: Wikipedia-derived decks are CC BY-SA 4.0 with the page and revision recorded; decks made from copyrighted documents stay private on the author's machine and cannot be published.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">The two apps</h2>
+
+        <p><strong>Workbench (Electron)</strong> is for the deck author: browse decks, practise, generate from Wikipedia or from your own documents (PDF, Word, EPUB, Markdown and more), review cards, publish. Every model-written card starts <em>pending</em> and publishing is blocked until none is, with a diff against the published copy. It never runs git. The window is sandboxed with no Node in the page, navigation limited to the app's files and a whitelist of IPC methods; API keys are stored in the OS credential store.</p>
+        <p><strong>Web app</strong> is the learner side: FSRS with concept gating, typed answers, a concept graph coloured by what you know, progress in IndexedDB, offline and installable. One caveat is written in the README: a key kept in a browser is readable by that page's own code, so use one with a spending limit.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Limits</h2>
+
+        <p>Scanned PDFs are refused (no OCR), multi-column PDFs are read across columns, old binary .doc and .ppt must be converted first, the local models only run when started from source, and calibration needs real labelled data before its thresholds mean much. The code and the README are on <a href="https://github.com/Loris-Moreau/Anneal" target="_blank" rel="noopener">GitHub</a>.</p>
+
+    </section>
+
+    <footer>
+        <p style="color: var(--text-color-bright);">08-12-2026</p>
+    </footer>
+</main>
+
+<div style="text-align:center; margin-top:1rem">
+    <a href="../Blog.html" class="cta-button secondary">Entries</a>
+</div>
+
+</body>
+</html>
