@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Obradex Engine - Architecture</title>
+    <link rel="icon" type="image/webp" href="../Images/Showcase/BitEngine-4.webp">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Loris Moreau">
+    <meta name="description" content="Architecture of Obradex, a small C++17 game engine: singleton ownership, fixed-timestep loop, entity/component scene, plain-text levels.">
+    <link rel="canonical" href="https://loris-moreau.github.io/Blog/Obradex-1-Architecture.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Obradex Engine - Architecture">
+    <meta property="og:description" content="Architecture of Obradex, a small C++17 game engine: singleton ownership, fixed-timestep loop, entity/component scene, plain-text levels.">
+    <meta property="og:url" content="https://loris-moreau.github.io/Blog/Obradex-1-Architecture.html">
+
+    <link rel="stylesheet" href="../Styles/style.css">
+    <link rel="stylesheet" href="../Styles/Code-Quote.css">
+</head>
+
+<body>
+<main id="BlogPost" class="post">
+    <header>
+        <nav style="margin: 0 auto 2em auto;">
+            <ul>
+                <li><a href="../Blog.html">Back</a></li>
+                <li><a href="../index.html">Main</a></li>
+                <li><a href="../Blog.html">Blog</a></li>
+                <li><a href="../Resources.html">Resources</a></li>
+            </ul>
+        </nav>
+
+        <div class="flex-container">
+            <div class="text-container">
+                <h1 style="padding-top: 0">Obradex Engine: Architecture</h1>
+                <p>How a small C++17 engine is put together: who owns what, how the loop runs, and why the scene is not an ECS.</p>
+                <p>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ObradexEngine" class="cta-button">GitHub Repository</a>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/DOCUMENTATION.md" class="cta-button secondary">Documentation</a>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: dodgerblue">What Obradex is</h2>
+
+        <p>Obradex is a small, self-contained C++17 engine. The look comes from <i>Return of the Obra Dinn</i> (tiny palette, heavy dithering, low resolution) and the gameplay layer aims at first-person immersive-sim interactions in the spirit of <i>Deus Ex</i> and <i>Assassin's Creed Syndicate</i>: doors, containers, pickups, alarms, an inventory.</p>
+        <p>This is the first of three posts. This one covers the skeleton (ownership, the loop, the scene). <a href="Obradex-2-Rendering.html">Part 2</a> covers the rendering and <a href="Obradex-3-Bugs.html">part 3</a> the bugs that cost me the most time.</p>
+
+        <figure>
+            <img width="55%" loading="lazy" src="../Images/Showcase/BitEngine-4.webp" alt="Obradex Engine view 4" />
+        </figure>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Ownership: one singleton, everything else is RAII</h2>
+
+        <p><code>Engine::Get()</code> is the only singleton. It owns every subsystem through a <code>unique_ptr</code>, so shutdown is automatic: members are destroyed in reverse declaration order. The declaration order in <code>Engine.h</code> is therefore the destruction order, which is why adding a subsystem means thinking about where its line goes.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Engine::Init() order</p></div>
+                <div class="Sconsole">
+<pre><code>main()
+  └── Engine::Init()
+        ├── Timer           (no deps)
+        ├── Window          (GLFW init, OpenGL context)
+        ├── Input           (GLFW callbacks)
+        ├── Renderer        (shaders, FBO, post-process)
+        ├── World           (scene entities, mesh cache)
+        ├── Player          (movement, camera)
+        ├── InventorySystem (item storage, overlay UI)
+        └── EditorUI        (Dear ImGui context)</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>The engine also runs a small state machine: <code>Uninitialized → MainMenu → Running ⇄ Paused</code>, with <code>GameOver</code> and <code>LevelComplete</code> both returning to <code>MainMenu</code>. Escape has a priority order while running: close an open container, else close the inventory, else pause.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">The loop: poll first, fixed step, uncapped render</h2>
+
+        <p>The loop is a classic accumulator: simulation advances in fixed steps (default 60 Hz) and rendering is uncapped. The accumulator pattern is there to avoid the spiral of death on slow machines, where a frame that takes longer needs more steps, which makes the next frame longer.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Engine::Run(), per frame</p></div>
+                <div class="Sconsole">
+<pre><code>PollEvents()      // glfwPollEvents: must come first
+ProcessInput()    // Input::Update(), hotkeys (F1, Escape, I)
+Update(dt)        // fixed timestep: World::Update(), Player::Update()
+Render()          // BeginFrame -&gt; RenderWorld -&gt; PostProcess -&gt; Present -&gt; ImGui</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>Two details here come from bugs, not from design. <code>PollEvents</code> being first is not a style choice (see part 3). And the player has two entry points: <code>Player::Update</code> runs inside the fixed step and can execute several times per rendered frame, while <code>Player::ProcessEvents</code> runs once per real frame. Anything triggered by a key press (interaction, jump) belongs in the second kind of function, or needs a latch.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">The scene: entities and components, no ECS framework</h2>
+
+        <p>The scene is a <code>vector&lt;EntityRecord&gt;</code> where each record holds optional pointers to its components. Each component type lives in its own pre-reserved <code>std::vector</code> (capacity 1024). The target is around 512 entities, and at that size a plain loop over records is fast enough and far easier to debug than a full ECS.</p>
+        <p>Pre-reserving is not an optimisation, it is what keeps those raw pointers valid: a <code>push_back</code> that reallocates would leave every stored pointer dangling. That exact bug crashed the engine early on (part 3).</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Building an entity</p></div>
+                <div class="Sconsole">
+<pre><code>EntityID e = world.CreateEntity(&quot;Crate&quot;);
+
+auto* t = world.AddTransform(e);
+t-&gt;position = {3.f, 0.5f, 5.f};
+
+auto* m = world.AddMesh(e);
+m-&gt;mesh         = world.GetCubeMesh();
+m-&gt;albedoColour = {0.45f, 0.35f, 0.22f};
+
+auto* ia = world.AddInteractable(e);
+ia-&gt;promptText = &quot;[F] Open crate&quot;;
+ia-&gt;onInteract = []() { /* ... */ };
+
+world.DestroyEntity(e);   // marks inactive; safe during iteration</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>Components: <strong>Transform</strong>, <strong>Mesh</strong> (mesh pointer plus albedo, specular, roughness), <strong>Interactable</strong> (prompt, reach range, <code>onInteract</code> callback), <strong>Light</strong> (point light with candle flicker), <strong>Trigger</strong> (AABB with <code>onEnter</code>/<code>onExit</code>), <strong>Collision</strong> (solid AABB for player push-out) and <strong>Container</strong> (item list for the loot popup). Gameplay is wired with lambdas: a door, a pickup or an alarm is just a factory that attaches the right components and a callback.</p>
+        <p>The trade-off is a hard budget: past 1024 components of one type, the pointer guarantee is gone. For a first-person level of this size that is acceptable, and it is written down rather than hidden.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Levels are plain text, the editor is Dear ImGui</h2>
+
+        <p>Levels are <code>.lvl</code> text files: one <code>ENTITY ... END</code> block per object with a <code>TYPE</code> and a handful of keywords. The F1 overlay has Perf, Renderer, Player, World and Level Editor tabs, so I can tune post-processing, movement stats and placement live, then save the result.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Level.lvl</p></div>
+                <div class="Sconsole">
+<pre><code>LEVEL_VERSION 1
+
+ENTITY
+  TYPE cube
+  NAME Crate
+  POS 3.0 0.5 5.0
+  SCALE 1.0 1.0 1.0
+  ALBEDO 0.69 0.39 0.098
+  COLLISION 0.5 0.5 0.5
+END
+
+ENTITY
+  TYPE lamppost
+  NAME Lamppost
+  POS 6.0 0.0 0.0
+  LIGHT_COLOR 1.0 0.85 0.5
+  LIGHT_RADIUS 10.0
+  LIGHT_FLICKER 1
+END</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>Adding a new component type is five mechanical steps: define the struct in <code>World.h</code>, add a reserved vector, add a pointer to <code>EntityRecord</code>, write <code>AddMyComponent</code>, and tick it in <code>World::Update()</code> if needed. A new interaction factory also needs a spawn case and a type string in the level editor so it survives save and load.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Where it stands</h2>
+
+        <p>It is an alpha. Collision is AABB against solid components plus a floor plane; the roadmap lists OBB collision, a single directional shadow map, skeletal animation through Assimp, AI with visibility cones and noise detection, and weapons. One open bug is documented: standing up from a crouch has no headroom check, so you can clip into a low ceiling. The full list is in the <a href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/RoadmapAndIssues.md" target="_blank" rel="noopener">roadmap and fix log</a>.</p>
+        <p>Next: <a href="Obradex-2-Rendering.html">how a 320 × 180 buffer becomes the Obra Dinn look</a>.</p>
+
+    </section>
+
+    <footer>
+        <p style="color: var(--text-color-bright);">08-12-2026</p>
+    </footer>
+</main>
+
+<div style="text-align:center; margin-top:1rem">
+    <a href="../Blog.html" class="cta-button secondary">Entries</a>
+    <a href="Obradex-2-Rendering.html" class="cta-button">Next</a>
+</div>
+
+</body>
+</html>
