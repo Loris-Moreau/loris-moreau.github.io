@@ -1,23 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>3D Render Engine</title>
-    <link rel="icon" type="image/x-icon" href="../Images/Minto.webp">
-    <link rel="stylesheet" href="../Styles/style.css">
-    <!-- Add script if there is a video in the post, else don't
-    <script src="../Scripts/script.js" defer></script>-->
-
-    <!-- Meta Tags for SEO -->
+    <meta charset="UTF-8" />
+    <title>3D Engine in C++ and DirectX 11</title>
+    <link rel="icon" type="image/webp" href="../Images/Minto.webp">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Loris Moreau">
-    <meta name="description" content="Template Blog">
-    <meta name="keywords" content="Showcase, Loris, Moreau, Loris Moreau, Programmer, coding adventure, Blog, Post, 3D Engine, C++, CPP">
+    <meta name="description" content="How a small DirectX 11 engine in C++ is organised: GPU wrapper, path-keyed resource cache, one constant buffer per object, Phong shader, and an entity layer.">
+    <link rel="canonical" href="https://loris-moreau.github.io/Blog/3DGameEngine.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="3D Engine in C++ and DirectX 11">
+    <meta property="og:description" content="How a small DirectX 11 engine in C++ is organised: GPU wrapper, path-keyed resource cache, one constant buffer per object, Phong shader, and an entity layer.">
+    <meta property="og:url" content="https://loris-moreau.github.io/Blog/3DGameEngine.html">
+
+    <link rel="stylesheet" href="../Styles/style.css">
+    <link rel="stylesheet" href="../Styles/Code-Quote.css">
 </head>
 
 <body>
-<main>
-    <!-- Header: nav + carousel (keeps your content unchanged below) -->
+<main id="BlogPost" class="post">
     <header>
         <nav style="margin: 0 auto 2em auto;">
             <ul>
@@ -30,36 +31,259 @@
 
         <div class="flex-container">
             <div class="text-container">
-                <!-- Content -->
-                <p style="padding: 0">Welcome today we will be looking at a simple 3D Engine</p>
-                <h4><i>May the Gods be with us on this journey</i></h4>
-                <p></p>
-                <p><a href="https://github.com/Loris-Moreau/3D-Engine-cpp" target="_blank">Git repository</a></p>
+                <h1 style="padding-top: 0">A Small 3D Engine in DirectX 11</h1>
+                <p>Layers, a resource cache, a camera that is an inverse matrix and a Phong shader with a radius: how a 2,700-line engine fits together.</p>
+                <p>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/3D-Engine-CPP" class="cta-button">GitHub Repository</a>
+                <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/3D-Engine-CPP/tree/Descent-Game" class="cta-button secondary">Descent-Game branch</a>
+                </p>
             </div>
         </div>
     </header>
 
     <section>
-    <!-- Content -->
-        <p>I don't wanna write this rn</p>
-        <p>Some other time, okay ?</p>
-        
-        <!-- The End -->
-        <p style="padding: 15px"></p>
-        <p>Until we meet again.</p>
-    </section>
-    
-    <footer>
-        <p style="color: var(--text-color-bright);">06-11-2023</p>
-    </footer>
-    
-    <!-- Navigation buttons -->
-    <div style="text-align:center; margin-top:1rem">
-        <a href="TimTamEngine.html" class="cta-button">Previous</a>
-        <a href="../Blog.html" class="cta-button secondary">Entries</a>
-        <a href="Raytracing-1.html" class="cta-button">Next</a>
-    </div>
+        <h2 class="underline" style="text-decoration-color: dodgerblue">What a small engine is made of</h2>
 
+        <p>"Game engine" covers everything from a triangle on screen to a full editor. This post is about the small end: the DirectX 11 engine in my <a href="https://github.com/Loris-Moreau/3D-Engine-CPP" target="_blank" rel="noopener">3D-Engine-CPP</a> repository, which is about 2,700 lines of C++ and HLSL on <code>main</code>. It is organised in layers, and each layer only talks to the one below it:</p>
+        <ol>
+            <li><strong>Talking to the GPU:</strong> <code>RenderSystem</code>, <code>DeviceContext</code>, <code>SwapChain</code>, buffers and shaders.</li>
+            <li><strong>Resources:</strong> <code>ResourceManager</code>, <code>MeshManager</code>, <code>TextureManager</code>.</li>
+            <li><strong>A frame:</strong> constant buffers, camera, draw calls, shaders.</li>
+            <li><strong>The game layer:</strong> entities and a game loop. This lives on the <a href="https://github.com/Loris-Moreau/3D-Engine-CPP/tree/Descent-Game" target="_blank" rel="noopener"><code>Descent-Game</code> branch</a>, where the engine is used to build a Descent remake.</li>
+        </ol>
+        <p>For a showcase of the result, see the repository and its README; this post is about how the parts fit.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Layer 1: talking to the GPU</h2>
+
+        <p><code>GraphicsEngine</code> is a singleton that owns the <code>RenderSystem</code>, <code>TextureManager</code> and <code>MeshManager</code>. <code>RenderSystem</code> wraps the D3D11 device and is a factory: every GPU object (swap chain, vertex, index and constant buffers, shaders) is created through it and handed back as a <code>shared_ptr</code>, so lifetime is automatic and nothing outside this layer touches a raw COM pointer. Device creation tries hardware first and falls back to software rasterisers:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>RenderSystem::RenderSystem()</p></div>
+                <div class="Sconsole">
+<pre><code>D3D_DRIVER_TYPE driver_types[] =
+{
+    D3D_DRIVER_TYPE_HARDWARE,
+    D3D_DRIVER_TYPE_WARP,
+    D3D_DRIVER_TYPE_REFERENCE
+};
+D3D_FEATURE_LEVEL feature_levels[] = { D3D_FEATURE_LEVEL_11_0 };
+
+HRESULT res = 0;
+for (UINT i = 0; i &lt; ARRAYSIZE(driver_types);)
+{
+    res = D3D11CreateDevice(nullptr, driver_types[i], nullptr, NULL, feature_levels,
+                            ARRAYSIZE(feature_levels), D3D11_SDK_VERSION,
+                            &amp;m_d3d_device, &amp;m_feature_level, &amp;m_imm_context);
+    if (SUCCEEDED(res)) break;
+    ++i;
+}
+if (FAILED(res)) throw std::exception(&quot;RenderSystem not created successfully&quot;);</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>The swap chain is an RGBA8 back buffer plus a D24S8 depth-stencil view, and <code>present</code> takes a vsync flag. Shaders are compiled at start-up from the <code>.hlsl</code> files with <code>D3DCompileFromFile</code> (<code>vs_5_0</code> / <code>ps_5_0</code>), which means a shader typo is a start-up error instead of a build error.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Layer 2: resources, loaded once</h2>
+
+        <p><code>ResourceManager</code> is a cache keyed by absolute file path. Asking for the same file twice returns the same <code>shared_ptr</code>, and <code>MeshManager</code> and <code>TextureManager</code> only implement the part that is specific to their type.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>ResourceManager::createResourceFromFile (core)</p></div>
+                <div class="Sconsole">
+<pre><code>std::wstring full_path = std::filesystem::absolute(file_path);
+
+auto it = m_map_resources.find(full_path);
+if (it != m_map_resources.end())
+    return it-&gt;second;                       // already loaded
+
+Resource* raw_res = this-&gt;createResourceFromFileConcrete(full_path.c_str());
+if (raw_res)
+{
+    ResourcePtr res(raw_res);
+    m_map_resources[full_path] = res;
+    return res;
+}
+return nullptr;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>Meshes are Wavefront <code>.obj</code> files read with tinyobjloader and textures go through DirectXTex. The mesh loader is the simplest thing that works: it walks every face vertex and appends one vertex and one sequential index per corner, so shared vertices are duplicated instead of indexed once, and it throws if the file contains more than one shape.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Layer 3: one frame</h2>
+
+        <p>A frame is: clear the render target, set the viewport from the window rectangle, recompute the matrices, draw the scene mesh, draw the skybox, present. Everything the shaders need goes through one constant buffer. Matrices are row-major on both sides, so the C++ struct and the HLSL <code>cbuffer</code> mirror each other:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>AppWindow.cpp (C++ side)</p></div>
+                <div class="Sconsole">
+<pre><code>__declspec(align(16))
+struct constant
+{
+    Matrix4x4 m_world;
+    Matrix4x4 m_view;
+    Matrix4x4 m_proj;
+    Vector4D  m_light_direction;
+    Vector4D  m_camera_position;
+    Vector4D  m_light_position = Vector4D(0,1,0,0);
+    float     m_light_radius = 4.0f;
+    float     m_time = 0.0f;
+};</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>The camera is stored as a world matrix built from two rotations and a translation; the view matrix is simply its inverse. The projection is a left-handed perspective with a 1.57 rad (about 90°) field of view, near plane 0.1 and far plane 100.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>AppWindow::updateCamera (core)</p></div>
+                <div class="Sconsole">
+<pre><code>world_cam.setIdentity();
+temp.setIdentity();  temp.setRotationX(m_rot_x);  world_cam *= temp;
+temp.setIdentity();  temp.setRotationY(m_rot_y);  world_cam *= temp;
+
+Vector3D new_pos = m_world_cam.getTranslation() + world_cam.getZDirection() * (m_forward * 0.05f);
+new_pos = new_pos + world_cam.getXDirection() * (m_rightward * 0.05f);
+world_cam.setTranslation(new_pos);
+
+m_world_cam = world_cam;
+world_cam.inverse();
+m_view_cam = world_cam;
+m_proj_cam.setPerspectiveFovLH(1.57f, (float)width / (float)height, 0.1f, 100.0f);</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>The skybox is the cheapest trick in the frame: a sphere scaled by 100, translated to the camera position every frame so it never gets closer, and drawn with the rasteriser set to cull <em>front</em> faces so the inside of the sphere is the visible side.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>AppWindow::updateSkyBox</p></div>
+                <div class="Sconsole">
+<pre><code>cc.m_world.setIdentity();
+cc.m_world.setScale(Vector3D(100.0f, 100.0f, 100.0f));
+cc.m_world.setTranslation(m_world_cam.getTranslation());
+cc.m_view = m_view_cam;
+cc.m_proj = m_proj_cam;
+m_sky_cb-&gt;update(GraphicsEngine::get()-&gt;getRenderSystem()-&gt;getImmediateDeviceContext(), &amp;cc);</code></pre>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Lighting: Phong with a radius</h2>
+
+        <p>The main pixel shader is classic Phong: ambient, diffuse and specular from one point light that orbits the scene. The detail I like is the attenuation: inside the light radius the light is at full strength, and it only starts falling off past the radius, with a quadratic term:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>PointLightPixelShader.hlsl (diffuse part)</p></div>
+                <div class="Sconsole">
+<pre><code>float3 light_dir = normalize(m_light_position.xyz - input.world_pos.xyz);
+float distance_light_object = length(m_light_position.xyz - input.world_pos.xyz);
+
+float fade_area = max(0, distance_light_object - m_light_radius);
+float attenuation = 1.0 + 1.0 * fade_area + 1.0 * fade_area * fade_area;
+
+float amount_diffuse_light = max(0, dot(light_dir.xyz, input.normal));
+float3 diffuse_light = (0.7 * id * amount_diffuse_light) / attenuation;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>In the demo the radius is adjustable at runtime with the O and P keys, which makes the effect easy to see.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Layer 4: a game on top (Descent-Game branch)</h2>
+
+        <p>On the <code>Descent-Game</code> branch the render core gets a small game layer. <code>Game</code> owns the window loop and the entities; user code derives from <code>Game</code> and <code>Entity</code> and creates things through a template:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Game.h</p></div>
+                <div class="Sconsole">
+<pre><code>template &lt;typename T&gt;
+T* createEntity()
+{
+    static_assert(std::is_base_of&lt;Entity, T&gt;::value, &quot;T must derive from Entity&quot;);
+    auto id = typeid(T).hash_code();
+    auto e = new T();
+    if (createEntityConcrete(e, id))
+        return e;
+    return nullptr;
+}
+
+template &lt;typename T&gt;
+std::vector&lt;T*&gt; getEntitiesOfType();   // raw pointers, valid until the entity is released</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>Entities are stored in a map keyed by type, so "all asteroids" is one lookup, and there can only be one <code>CameraEntity</code>: creating a second one returns <code>nullptr</code>. Destruction is deferred: <code>release()</code> queues the entity, and it is erased at the start of the next frame so nothing disappears while the main map is being iterated. An <code>Entity</code> holds position, rotation and scale, rebuilds its world matrix when a setter is called, and has an optional sphere collision radius (a radius above zero means it takes part in <code>DescentGame::checkCollisions</code>).</p>
+        <p>Frame time is smoothed with an exponential moving average (factor 0.08) to avoid movement jitter from single long frames, except for the first few frames where raw time is used so movement starts at the right speed:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Game::onUpdateInternal</p></div>
+                <div class="Sconsole">
+<pre><code>float dt = (float)elapsedSeconds.count();
+if (m_avgCount == 0) m_avgDt = dt;
+else                 m_avgDt = m_avgDt * 0.92f + dt * 0.08f;
+m_avgCount++;
+
+float deltaTime = (m_avgCount &lt; 5) ? dt : m_avgDt;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>The README on that branch lists what is still missing (some enemies, level design, UI, pickups, collision fixes and the ship's roll).</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">What I would change</h2>
+
+        <p>Reading it again, these are the things on <code>main</code> I would fix first:</p>
+        <ul>
+            <li><strong>Movement is not time-based.</strong> The camera moves <code>0.05</code> per frame times the input axis, so speed depends on the frame rate even though a delta time is computed.</li>
+            <li><strong>Releasing any key stops all movement.</strong> <code>onKeyUp</code> resets the forward and sideways values before checking which key it was.</li>
+            <li><strong>Delta time comes from <code>GetTickCount</code></strong>, whose resolution is coarse for a frame timer, and the window loop calls <code>Sleep(1)</code> every iteration.</li>
+            <li><strong>Normals are passed through unchanged</strong> by the vertex shader. That is only correct while the model's world matrix has no rotation or non-uniform scale, which holds in the demo (identity).</li>
+            <li><strong>The OBJ loader duplicates vertices</strong> and accepts one shape per file.</li>
+        </ul>
+        <p>None of this changes the structure, which is the part I would keep: GPU wrapper at the bottom, a path-keyed resource cache, one constant buffer per object, shaders compiled at start-up. The Obradex engine ( <a href="Obradex-1-Architecture.html">architecture</a>, <a href="Obradex-2-Rendering.html">rendering</a>, <a href="Obradex-3-Bugs.html">bug log</a>) is the OpenGL counterpart of this one.</p>
+        <p>Previous: <a href="Obradex-3-Bugs.html">the Obradex bug log</a>. Next: <a href="RayTracing-1.html">the ray tracing series</a>.</p>
+
+    </section>
+
+    <footer>
+        <p style="color: var(--text-color-bright);">08-12-2026</p>
+    </footer>
 </main>
+
+<div style="text-align:center; margin-top:1rem">
+    <a href="Obradex-3-Bugs.html" class="cta-button">Previous</a>
+    <a href="../Blog.html" class="cta-button secondary">Entries</a>
+    <a href="RayTracing-1.html" class="cta-button">Next</a>
+</div>
+
 </body>
 </html>
