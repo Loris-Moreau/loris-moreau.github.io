@@ -95,7 +95,7 @@ float BayerMatrix(ivec2 p)
             </div>
         </div>
 
-        <p>After the dither, the colour is snapped to the nearest entry of a palette of 2 to 32 colours (24 by default, 0.35 dither strength by default) with a brute-force search over the active entries, which is cheap on a 320 × 180 image. "Obra Dinn mode" forces monochrome plus a heavy dither. Everything is exposed as sliders in the Renderer tab, with four presets (Obra Dinn, 8-bit, Bright Colored, Dark Colored). Two of them, as they are in <code>EditorUI.cpp</code>:</p>
+        <p>The dither shifts each pixel by <code>(threshold - 0.5) * strength / paletteSize</code> before the palette lookup, so fewer palette entries means a wider spread. After that, the colour is snapped to the nearest entry of a palette of 2 to 32 colours (24 by default, 0.35 dither strength by default) with a brute-force search over the active entries, which is cheap on a 320 × 180 image. "Obra Dinn mode" converts the image to greyscale (luma weights 0.299, 0.587, 0.114) before the dither. Everything is exposed as sliders in the Renderer tab, with four presets (Obra Dinn, 8-bit, Bright Colored, Dark Colored). Two of them, as they are in <code>EditorUI.cpp</code>:</p>
 
         <div class="snippet">
             <div class="Swindow">
@@ -192,7 +192,7 @@ glViewport(vpX, vpY, vpW, vpH);</code></pre>
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Textures</h2>
 
-        <p><code>TextureManager</code> keeps a 1 × 1 white texture and returns it when a file fails to load, so a missing asset shows up as a plain white surface instead of a crash. Meshes have three UV modes: <strong>Stretch</strong> (0..1 once, the default), <strong>Tile</strong> (a fixed repeat count, independent of scale) and <strong>Fit</strong> (keeps the texture's aspect ratio and tiles the other axis). A <code>BillboardComponent</code> struct (camera-facing quad) exists, but it is not wired into the world or the renderer yet.</p>
+        <p><code>TextureManager</code> keeps a 1 × 1 white texture and returns it when a file fails to load, so a missing asset shows up as a plain white surface instead of a crash. Meshes have three UV modes: <strong>Stretch</strong> (0..1 once, the default), <strong>Tile</strong> (a fixed repeat count, independent of scale) and <strong>Fit</strong> (compares the texture's aspect ratio with the entity's X/Z scale and tiles along the axis that would otherwise stretch; for spheres the surface shape is only approximated). A <code>BillboardComponent</code> struct (camera-facing quad) exists, but it is not wired into the world or the renderer yet.</p>
 
     </section>
 
