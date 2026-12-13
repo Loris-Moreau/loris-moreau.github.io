@@ -53,34 +53,19 @@
 </header>
 
 <main>
-  <nav class="jump-links" aria-label="Blog sections">
-    <a class="chip" href="#Engine">Engine</a>
-    <a class="chip" href="#Raytracing">Raytracing</a>
-    <a class="chip" href="#Maths">Maths &amp; Algorithms</a>
-    <a class="chip" href="#Apps">Apps &amp; Tools</a>
-    <a class="chip" href="#Hardware">Hardware</a>
-    <a class="chip" href="#Design">Game Design</a>
-    <a class="chip" href="#VFX">Visual FXs</a>
-    <a class="chip" href="#Miscellaneous">Miscellaneous</a>
-  </nav>
-  
   <div class="blog-entries">
     <h2 id="Engine" class="underline" style="text-decoration-color: dodgerblue; color: var(--text-color-bright);">Engine</h2>
     <a class="card" href="Blog/Obradex-1-Architecture.html">
-      <span class="card-title">Obradex Engine: Architecture</span>
-      <span class="card-desc">Part 1. Ownership, the fixed-timestep loop, the entity/component scene and plain-text levels.</span>
+      <p>Obradex Engine: Architecture</p>
     </a>
     <a class="card" href="Blog/Obradex-2-Rendering.html">
-      <span class="card-title">Obradex Engine: Rendering</span>
-      <span class="card-desc">Part 2. A 320 &times; 180 buffer, Bayer dithering and a small palette.</span>
+      <p>Obradex Engine: Rendering</p>
     </a>
     <a class="card" href="Blog/Obradex-3-Bugs.html">
-      <span class="card-title">Obradex Engine: Bug Log</span>
-      <span class="card-desc">Part 3. A dead keyboard, double jumps and a camera lean that took several fixes.</span>
+      <p>Obradex Engine: Bug Log</p>
     </a>
     <a class="card" href="Blog/3DGameEngine.html">
-      <span class="card-title">3D Render Engine <i>(DirectX 11)</i></span>
-      <span class="card-desc">Layers, a resource cache, a camera that is an inverse matrix and a Phong shader.</span>
+      <p>3D Render Engine <i>(DirectX 11)</i></p>
     </a>
     <!--
     <a class="card" href="Blog/TimTamEngine.html">
@@ -91,78 +76,64 @@
   
   <div class="blog-entries">
     <h2 id="Raytracing" class="underline" style="text-decoration-color: dodgerblue; color: var(--text-color-bright);">Raytracing</h2>
-    <h3 id="RB-1" class="underline" style="text-decoration-color: royalblue; color: var(--text-color-bright);">Raytracer, step by step</h3>
+    <h3 id="RB-1" class="underline" style="text-decoration-color: royalblue; color: var(--text-color-bright);">Raytracer</h3>
     <a class="card" href="Blog/RayTracing-1.html">
-      <span class="card-title">R-1 : Understanding Raytracing</span>
-      <span class="card-desc">Following Ray Tracing in One Weekend in C++: how light and rays work.</span>
+      <p>R-1 : Understanding Raytracing</p>
     </a>
     <a class="card" href="Blog/RayTracing-2.html">
-      <span class="card-title">R-2 : Setup Raytracer output</span>
-      <span class="card-desc">Project setup, the first pixels, Vector3, Color and Ray.</span>
+      <p>R-2 : Setup Raytracer output</p>
     </a>
     <a class="card" href="Blog/RayTracing-3.html">
-      <span class="card-title">R-3 : Basic Shapes <i>(Lots of maths)</i></span>
-      <span class="card-desc">A first sphere and the ray-sphere intersection maths.</span>
+      <p>R-3 : Basic Shapes <i>(Lots of maths)</i></p>
     </a>
     <a class="card" href="Blog/RayTracing-4.html">
-      <span class="card-title">R-4 : Surface Normal Shading <i>(more maths)</i></span>
-      <span class="card-desc">Surface normals, the Hittable abstraction and intervals.</span>
+      <p>R-4 : Surface Normal Shading <i>(more maths)</i></p>
     </a>
     <a class="card" href="Blog/RayTracing-5.html">
-      <span class="card-title">R-5 : Camera Management &amp; Anti-Aliasing</span>
-      <span class="card-desc">A camera class and anti-aliasing with random sampling.</span>
+      <p>R-5 : Camera Management &amp; Anti-Aliasing</p>
     </a>
     <a class="card" href="Blog/RayTracing-6.html">
-      <span class="card-title">R-6 : Diffuse Material</span>
-      <span class="card-desc">Matte surfaces, ray bouncing and gamma correction.</span>
+      <p>R-6 : Diffuse Material</p>
     </a>
     <a class="card" href="Blog/RayTracing-7.html">
-      <span class="card-title">R-7 : Metal Reflection <i>(Lots of bounces)</i></span>
-      <span class="card-desc">The material abstraction, metal reflection and fuzz.</span>
+      <p>R-7 : Metal Reflection <i>(Lots of bounces)</i></p>
     </a>
     <a class="card" href="Blog/RayTracing-8.html">
-      <span class="card-title">R-8 : Dielectrics <i>(Glass)</i></span>
-      <span class="card-desc">Refraction with Snell's law and the Schlick approximation.</span>
+      <p>R-8 : Dielectrics <i>(Glass)</i></p>
     </a>
     <a class="card" href="Blog/RayTracing-9.html">
-      <span class="card-title">R-9 : Positionable Camera <i>(End of book 1)</i></span>
-      <span class="card-desc">Field of view, look-from / look-at and defocus blur; the final scene of book 1.</span>
+      <p>R-9 : Positionable Camera <i>(End of book 1)</i></p>
     </a>
   </div>
   
   <div class="blog-entries">
     <h3 id="R-Opti" class="underline" style="text-decoration-color: royalblue; color: var(--text-color-bright);">Raytracer Optimization</h3>
     <a class="card" href="Blog/RayTracing-10.html">
-      <span class="card-title">R-10 : Optimization, Multithreading, SIMD &amp; Compute Shaders</span>
-      <span class="card-desc">A research project on optimisation: state of the art, SIMD, multithreading (Amdahl's law) and compute shaders.</span>
+      <p>R-10 : Optimization, Multithreading, SIMD &amp; Compute Shaders</p>
     </a>
     <a class="card" href="Blog/RayTracing-10_Bibliography.html">
-      <span class="card-title">R-10 : Bibliography</span>
-      <span class="card-desc">The sources used for the optimisation research project.</span>
+      <p>R-10 : Bibliography</p>
     </a>
   </div>
   
   <div class="blog-entries">
     <h2 id="Maths" class="underline" style="text-decoration-color: dodgerblue; color: var(--text-color-bright);">Maths &amp; Algorithms</h2>
     <a class="card" href="Blog/TSP.html">
-      <span class="card-title">Traveling Salesman Problem</span>
-      <span class="card-desc">A brute-force implementation, explained part by part.</span>
+      <p>Traveling Salesman Problem</p>
     </a>
   </div>
   
   <div class="blog-entries">
     <h2 id="Apps" class="underline" style="text-decoration-color: dodgerblue; color: var(--text-color-bright);">Apps &amp; Tools</h2>
     <a class="card" href="Blog/Anneal.html">
-      <span class="card-title">Anneal : Understanding-first learning</span>
-      <span class="card-desc">Typed recall, FSRS scheduling, concept-graph gating and a grader that is measured, not trusted.</span>
+      <p>Anneal : Understanding-first learning</p>
     </a>
   </div>
   
   <div class="blog-entries">
     <h2 id="Hardware" class="underline" style="text-decoration-color: dodgerblue; color: var(--text-color-bright);">Hardware</h2>
     <a class="card" href="Blog/PSVitaJailbreak.html">
-      <span class="card-title">PSVita JailBreak</span>
-      <span class="card-desc">Requirements, method, Adrenaline (PSP emulator) and extra storage.</span>
+      <p>PSVita JailBreak</p>
     </a>
     <!--
     <a class="card" href="Blog/3DPrinters.html">
@@ -186,35 +157,30 @@
   <div class="blog-entries">
     <h2 id="Design" class="underline" style="text-decoration-color: dodgerblue; color: var(--text-color-bright);">Game Design</h2>
     <a class="card" href="Blog/GameDevNintendo.html">
-      <span class="card-title">Game Development the Nintendo Way</span>
-      <span class="card-desc">Notes on how Nintendo approaches game development, such as prototyping the worst case first.</span>
+      <p>Game Development the Nintendo Way</p>
     </a>
     <a class="card" href="Blog/Thoughts.html">
-      <span class="card-title">Random Thoughts</span>
-      <span class="card-desc">Short thoughts on game design: engagement, challenge and pacing.</span>
+      <p>Random Thoughts</p>
     </a>
   </div>
   
   <div class="blog-entries">
     <h2 id="VFX" class="underline" style="text-decoration-color: dodgerblue; color: var(--text-color-bright);">Visual FXs</h2>
     <div class="card coming-soon">
-      <span class="card-title">COMING SOON</span>
+      <p>COMING SOON</p>
     </div>
   </div>
   
   <div class="blog-entries">
     <h2 id="Miscellaneous" class="underline" style="text-decoration-color: dodgerblue; color: var(--text-color-bright);">Miscellaneous</h2>
     <a class="card" href="Blog/Ideas.html">
-      <span class="card-title">Random Ideas</span>
-      <span class="card-desc">Game ideas I may build one day.</span>
+      <p>Random Ideas</p>
     </a>
     <a class="card" href="Blog/quotesCollection.html">
-      <span class="card-title">Quotes</span>
-      <span class="card-desc">Quotes I came across and found interesting.</span>
+      <p>Quotes</p>
     </a>
     <a class="card" href="Blog/Workflow.html">
-      <span class="card-title">Workflow</span>
-      <span class="card-desc">Why and how I made some of the workflows I use.</span>
+      <p>Workflow</p>
     </a>
   </div>
   
