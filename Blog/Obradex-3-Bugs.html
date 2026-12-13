@@ -44,14 +44,14 @@
     <section>
         <h2 class="underline" style="text-decoration-color: dodgerblue">A fix log is a good teacher</h2>
 
-        <p>The engine's <a href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/RoadmapAndIssues.md" target="_blank" rel="noopener">fix log</a> is long, and the same few lessons repeat. These are the bugs that taught me the most, roughly in the order they appear in the log. Code blocks are simplified sketches of the fixes, not copies of the source.</p>
+        <p>The engine's <a href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/RoadmapAndIssues.md" target="_blank" rel="noopener">fix log</a> is long, and the same few lessons repeat. These are the bugs that taught me the most, roughly in the order they appear in the log. The code blocks are the current code, trimmed.</p>
 
     </section>
 
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">1. The keyboard did nothing, the mouse worked</h2>
 
-        <p><code>glfwPollEvents()</code> was called at the end of the loop, after <code>Input::Update()</code> had already read <code>glfwGetKey()</code>. Key state only enters GLFW after polling, so every read returned last frame's value. The mouse worked because with a disabled cursor on Windows, <code>glfwGetCursorPos()</code> reads accumulated raw input directly. The fix was moving the poll to the top of the loop.</p>
+        <p><code>glfwPollEvents()</code> was called at the end of the loop, after <code>Input::Update()</code> had already read <code>glfwGetKey()</code>. Key state only enters GLFW after polling, so every read returned last frame's value. The mouse worked because with a disabled cursor on Windows, <code>glfwGetCursorPos()</code> reads accumulated raw input directly. The fix was moving the poll to the top of the loop (see the loop in part 1).</p>
         <p><strong class="quote">Lesson: when one input device works and another does not, look at the order of calls before the code of the broken one.</strong></p>
 
     </section>
@@ -63,12 +63,18 @@
 
         <div class="snippet">
             <div class="Swindow">
-                <div class="Swindow-title"><p>Input::Update (sketch)</p></div>
+                <div class="Swindow-title"><p>Input::Update (keys only)</p></div>
                 <div class="Sconsole">
-<pre><code>m_cur = 1 - m_cur;                        // flip first
-for (int k = 0; k &lt; KEY_COUNT; ++k)
-    m_keys[m_cur][k] = glfwGetKey(window, k);  // only touch the current slot
-// previous frame = m_keys[1 - m_cur], untouched</code></pre>
+<pre><code>void Input::Update()
+{
+    m_cur = 1 - m_cur;                          // flip first
+
+    const int keyCount = static_cast&lt;int&gt;(Key::_Count);
+    for (int i = 0; i &lt; keyCount; ++i)
+        m_keys[m_cur][i] = glfwGetKey(m_window, i);   // only touch the current slot
+    // previous frame = m_keys[1 - m_cur], untouched
+    // ... mouse buttons, cursor delta and scroll follow the same pattern
+}</code></pre>
                 </div>
             </div>
         </div>
@@ -78,15 +84,44 @@ for (int k = 0; k &lt; KEY_COUNT; ++k)
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">3. A crash inside Mesh::Draw()</h2>
 
-        <p>Entity records stored raw pointers into <code>std::vector</code> component storage. Any <code>push_back</code> that reallocated invalidated every earlier pointer, so by the first frame most records pointed at freed memory and <code>glBindVertexArray</code> through a dangling mesh crashed the driver. All six vectors are now reserved to 1024 entries before any entity exists. It works as long as the scene stays within that budget, and I documented the limit instead of pretending it is gone.</p>
+        <p>Entity records stored raw pointers into <code>std::vector</code> component storage. Any <code>push_back</code> that reallocated invalidated every earlier pointer, so by the first frame most records pointed at freed memory and <code>glBindVertexArray</code> through a dangling mesh crashed the driver. All the vectors are now reserved to 1024 entries before any entity exists (the block shown in part 1). It works as long as the scene stays within that budget, and I documented the limit instead of pretending it is gone.</p>
 
     </section>
 
     <section>
-        <h2 class="underline" style="text-decoration-color: royalblue">4. The jump that sometimes needed two presses</h2>
+        <h2 class="underline" style="text-decoration-color: royalblue">4. The jump that fired twice</h2>
 
-        <p>Because <code>Player::Update</code> runs inside the fixed-step accumulator, it can run two or three times per rendered frame, while <code>IsKeyJustPressed</code> stays true for the whole frame. On the first sub-step the jump fired; gravity moved the player up a little; collision then snapped them back to the floor and set <code>onGround</code> again; on the next sub-step the jump fired a second time, doubling the impulse. The result felt random. The fix is a latch: a <code>m_jumpConsumed</code> flag set when the jump is processed and cleared on landing or when the key is released.</p>
-        <p>Momentum had three more layers. Horizontal velocity was overwritten by input every frame, so a sprint-jump lost its speed immediately. The first fix capped air speed with <code>targetSpeed</code>, which falls through to walk speed for the in-air state, so it clamped 8 m/s to 2.25 m/s on the first air frame. The real fix records the horizontal speed at the moment of the jump into <code>m_airSpeedCap</code>, and a <code>jumpVelocityRetain</code> factor (default 0.85) keeps most of it. Air control is a small acceleration, not an override.</p>
+        <p>Because <code>Player::Update</code> runs inside the fixed-step accumulator, it can run several times per rendered frame with the same input snapshot, and <code>IsKeyJustPressed</code> stays true for that whole frame. On the first sub-step the jump fired; collision then snapped the player to the floor plane and set <code>m_onGround</code> again; on the next sub-step the jump condition was true again and fired a second time, doubling the vertical velocity. The fix is a latch, <code>m_jumpConsumed</code>, set when the jump is processed and cleared when the key is released.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Player::Update (jump)</p></div>
+                <div class="Sconsole">
+<pre><code>if (!input.IsKeyHeld(Key::Space))
+    m_jumpConsumed = false;
+
+if (input.IsKeyJustPressed(Key::Space) &amp;&amp; m_onGround
+    &amp;&amp; !m_jumpConsumed
+    &amp;&amp; m_state != MoveState::Crouching
+    &amp;&amp; m_state != MoveState::Sliding)
+{
+    float jumpVel = std::sqrt(2.f * std::abs(m_stats.gravity) * m_stats.jumpHeight);
+    // Apply velocity retention before recording the air cap so the cap
+    // reflects the actual speed carried into the jump.
+    m_velocity.x  *= m_stats.jumpVelocityRetain;
+    m_velocity.z  *= m_stats.jumpVelocityRetain;
+    m_velocity.y   = jumpVel;
+    m_onGround     = false;
+    m_jumpConsumed = true;
+    m_state        = MoveState::InAir;
+    m_airSpeedCap  = glm::length(glm::vec2(m_velocity.x, m_velocity.z));
+    m_airSpeedCap  = std::max(m_airSpeedCap, m_stats.walkSpeed);
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>The same block carries the fix for the momentum bugs. Horizontal velocity used to be overwritten by input every frame, so a sprint-jump lost its speed immediately. The first fix capped air speed with <code>targetSpeed</code>, which falls through to walk speed in the in-air state and clamped 8 m/s to 2.25 m/s on the first air frame. The real fix records the horizontal speed at the moment of the jump in <code>m_airSpeedCap</code>, and <code>jumpVelocityRetain</code> keeps most of it. Air control is a small acceleration, not an override.</p>
         <p><strong class="quote">Lesson: edge-triggered input and fixed timesteps do not mix without a latch.</strong></p>
 
     </section>
@@ -94,22 +129,36 @@ for (int k = 0; k &lt; KEY_COUNT; ++k)
     <section>
         <h2 class="underline" style="text-decoration-color: cadetblue">5. Leaning: one rotation, several fixes</h2>
 
-        <p>The lean (Thief-style peek) was wrong in several different ways before it was right.</p>
+        <p>The lean (Thief-style peek) is two things at once: the eye moves sideways by up to <code>leanDistance</code> (0.25 m by default, with a small vertical correction), and the view rolls around the camera's forward axis. The player requests up to 12°, the camera accepts up to 15°. The roll was wrong in several ways before it was right:</p>
         <ul>
             <li><strong>It precessed with yaw.</strong> <code>glm::rotate(M, angle, {0,0,1})</code> rotates around world +Z, which is only the screen's depth axis when facing -Z.</li>
             <li><strong>Direction was inverted</strong> (a sign on the lean angle) and <strong>lean was lost while moving</strong> (it was gated on standing still).</li>
-            <li><strong>Head bob drifted</strong> because the eye offset used the pitched up vector, which has a forward component.</li>
+            <li><strong>Head bob drifted</strong> because the eye offset used the pitched up vector, which has a forward component. Bob now uses world-up and a flat right vector.</li>
             <li><strong>Geometry distorted far from the origin.</strong> Right-multiplying the roll onto the full view matrix <code>V = R * T(-eye)</code> makes the rotation pivot on the world origin, so the eye swung through an arc.</li>
         </ul>
-        <p>The final version rolls the orientation matrix before the translation is appended, around the camera's real forward axis:</p>
+        <p>The final version builds the orientation matrix, rolls it around the camera's real forward axis, and appends the translation last:</p>
 
         <div class="snippet">
             <div class="Swindow">
-                <div class="Swindow-title"><p>Camera view with lean (sketch)</p></div>
+                <div class="Swindow-title"><p>Camera::GetView (orientation and roll)</p></div>
                 <div class="Sconsole">
-<pre><code>glm::mat4 R = BuildOrientation(flatRight, upView, -m_forward); // what lookAt would build
-R = glm::rotate(R, lean, -m_forward);                         // roll around the true screen-depth axis
-glm::mat4 V = R * glm::translate(glm::mat4(1.f), -eye);       // translate last: the roll pivots on the eye</code></pre>
+<pre><code>glm::vec3 up_view = glm::normalize(glm::cross(flatRight, m_forward));
+glm::mat4 R(1.f);
+// GLM is column-major: R[col][row]
+R[0][0] =  flatRight.x;  R[0][1] =  up_view.x;  R[0][2] = -m_forward.x;
+R[1][0] =  flatRight.y;  R[1][1] =  up_view.y;  R[1][2] = -m_forward.y;
+R[2][0] =  flatRight.z;  R[2][1] =  up_view.z;  R[2][2] = -m_forward.z;
+
+// glm::rotate(M, angle, axis) rotates M around `axis` in the space M maps FROM
+// (world space here). -m_forward is the camera&#x27;s into-screen axis in world space.
+if (std::abs(m_lean) &gt; 0.001f)
+    R = glm::rotate(R, glm::radians(m_lean), -m_forward);
+
+// Append the eye translation last so rotation is around the eye.
+glm::mat4 T(1.f);
+T[3][0] = -eye.x;  T[3][1] = -eye.y;  T[3][2] = -eye.z;
+
+return R * T;</code></pre>
                 </div>
             </div>
         </div>
@@ -121,7 +170,7 @@ glm::mat4 V = R * glm::translate(glm::mat4(1.f), -eye);       // translate last:
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">6. Window and viewport</h2>
 
-        <p>Maximising the window left the picture in the bottom-left corner. <code>GetWidth()</code> returned a cached size updated only by the framebuffer callback, which can be stale after minimise-then-maximise or DPI changes; the letterbox maths then used the old size. The getters now call <code>glfwGetFramebufferSize()</code> every time. Together with the ImGui scissor trap and the callback calling <code>glViewport</code> (part 2), that is three separate causes behind one symptom, which is why the fix log has three entries for "maximise".</p>
+        <p>Maximising the window left the picture in the bottom-left corner. <code>GetWidth()</code> returned a cached size updated only by the framebuffer callback, which can be stale after minimise-then-maximise or DPI changes; the letterbox maths then used the old size. The getters now call <code>glfwGetFramebufferSize()</code> every time. Together with the ImGui scissor trap (part 2) and the framebuffer callback calling <code>glViewport</code> and overriding the low-res capture viewport, that is several separate causes behind one symptom, which is why the fix log has more than one entry for "maximise".</p>
 
     </section>
 
@@ -129,7 +178,7 @@ glm::mat4 V = R * glm::translate(glm::mat4(1.f), -eye);       // translate last:
         <h2 class="underline" style="text-decoration-color: royalblue">Still open</h2>
 
         <p>Standing up from a crouch has no headroom check: the capsule shrinks correctly to 0.85 m, but releasing Ctrl does not sweep upward first, so you can stand inside a low ceiling. It needs an upward sweep before the transition back to <code>Standing</code>. The inventory UI also needs an alignment pass.</p>
-        <p>Previous: <a href="Obradex-2-Rendering.html">rendering</a>. Start of the series: <a href="Obradex-1-Architecture.html">architecture</a>.</p>
+        <p>Previous: <a href="Obradex-2-Rendering.html">rendering</a>. Start of the series: <a href="Obradex-1-Architecture.html">architecture</a>. Next: <a href="3DGameEngine.html">a smaller engine, in DirectX 11</a>.</p>
 
     </section>
 
@@ -141,6 +190,7 @@ glm::mat4 V = R * glm::translate(glm::mat4(1.f), -eye);       // translate last:
 <div style="text-align:center; margin-top:1rem">
     <a href="Obradex-2-Rendering.html" class="cta-button">Previous</a>
     <a href="../Blog.html" class="cta-button secondary">Entries</a>
+    <a href="3DGameEngine.html" class="cta-button">Next</a>
 </div>
 
 </body>

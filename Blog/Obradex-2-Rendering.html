@@ -47,7 +47,7 @@
         <p>The whole pixel-art look is one decision: render the world into a 320 × 180 framebuffer, then draw that texture on a full-screen quad with <code>GL_NEAREST</code> filtering. At 1280 × 720 that is a clean 4:1 upscale with no interpolation. Everything else (dither, palette, vignette, scanlines) is a post-process on that small image. UI (crosshair, prompts, inventory, editor) is drawn afterwards at native resolution, so text stays sharp.</p>
 
         <figure>
-            <img width="65%" loading="lazy" src="../Images/Showcase/BitEngine-3.webp" alt="Obradex Engine view 3" />
+            <img style="width: 65%; max-width: 100%" loading="lazy" src="../Images/Showcase/BitEngine-3.webp" alt="Obradex Engine view 3" />
         </figure>
 
     </section>
@@ -57,7 +57,7 @@
 
         <ol>
             <li><strong>BeginCapture:</strong> bind the low-res FBO, clear colour and depth.</li>
-            <li><strong>RenderWorld:</strong> Blinn-Phong with one directional light and up to 8 point lights; for each active entity with a mesh and a transform, upload model matrix and material, draw.</li>
+            <li><strong>RenderWorld:</strong> Blinn-Phong with one directional light and up to 8 point lights; for each active entity with a mesh and a transform, upload the model matrix and material, then draw.</li>
             <li><strong>EndCapture:</strong> unbind.</li>
             <li><strong>Present:</strong> bind the default framebuffer and run the post-process shader on a full-screen quad: contrast and brightness, optional greyscale, Bayer 8 × 8 ordered dither, palette quantisation, vignette, optional scanlines.</li>
             <li><strong>EditorUI::Render:</strong> ImGui at native resolution.</li>
@@ -68,31 +68,65 @@
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Dither and palette</h2>
 
-        <p>Ordered dithering compares each pixel's brightness against a threshold taken from a small repeating matrix (here 8 × 8, the Bayer matrix) before quantising. The result is a regular, stable pattern instead of noise, which is why it reads as engraving or newsprint and does not shimmer when the camera moves.</p>
-        <p>After the dither the colour is snapped to the nearest entry of a palette of 2 to 32 colours. "Obra Dinn mode" forces greyscale first, so a 2-colour palette gives the black-and-white woodcut look. All of it is exposed as sliders in the Renderer tab, with presets (Obra Dinn, 8-bit, Bright Colored, Dark Colored).</p>
+        <p>Ordered dithering compares each pixel's brightness against a threshold taken from a small repeating matrix (here 8 × 8, the Bayer matrix) before quantising. The result is a regular, stable pattern instead of noise, which is why it reads as engraving or newsprint and does not shimmer when the camera moves. GLSL does not allow multi-dimensional arrays, so the matrix is a flat <code>float[64]</code> indexed by row and column:</p>
 
         <div class="snippet">
             <div class="Swindow">
-                <div class="Swindow-title"><p>PostProcessSettings</p></div>
+                <div class="Swindow-title"><p>PostProcess.cpp (fragment shader)</p></div>
                 <div class="Sconsole">
-<pre><code>PostProcessSettings&amp; pp = renderer.GetPostProcess().Settings();
+<pre><code>// 8x8 Bayer ordered dither matrix normalised to [0, 1].
+float BayerMatrix(ivec2 p)
+{
+    const float B[64] = float[64](
+         0.0,32.0, 8.0,40.0, 2.0,34.0,10.0,42.0,
+        48.0,16.0,56.0,24.0,50.0,18.0,58.0,26.0,
+        12.0,44.0, 4.0,36.0,14.0,46.0, 6.0,38.0,
+        60.0,28.0,52.0,20.0,62.0,30.0,54.0,22.0,
+         3.0,35.0,11.0,43.0, 1.0,33.0, 9.0,41.0,
+        51.0,19.0,59.0,27.0,49.0,17.0,57.0,25.0,
+        15.0,47.0, 7.0,39.0,13.0,45.0, 5.0,37.0,
+        63.0,31.0,55.0,23.0,61.0,29.0,53.0,21.0
+    );
+    int row = int(mod(float(p.y), 8.0));
+    int col = int(mod(float(p.x), 8.0));
+    return (B[row * 8 + col] + 0.5) / 64.0;
+}</code></pre>
+                </div>
+            </div>
+        </div>
 
-// Obra Dinn look
-pp.obraDinnMode   = true;
-pp.ditherStrength = 1.6f;
-pp.paletteSize    = 2;
-pp.contrast       = 1.8f;
+        <p>After the dither, the colour is snapped to the nearest entry of a palette of 2 to 32 colours (24 by default, 0.35 dither strength by default) with a brute-force search over the active entries, which is cheap on a 320 × 180 image. "Obra Dinn mode" forces monochrome plus a heavy dither. Everything is exposed as sliders in the Renderer tab, with four presets (Obra Dinn, 8-bit, Bright Colored, Dark Colored). Two of them, as they are in <code>EditorUI.cpp</code>:</p>
 
-// 8-bit colour look
-pp.obraDinnMode   = false;
-pp.paletteSize    = 16;
-pp.scanlines      = true;</code></pre>
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>EditorUI.cpp (two of the four presets)</p></div>
+                <div class="Sconsole">
+<pre><code>// &quot;Obra Dinn&quot; preset
+pp.ditherStrength  = 1.45f;
+pp.paletteSize     = 6;
+pp.vignetteRadius  = 0.885f;
+pp.vignetteFeather = 0.325f;
+pp.scanlines       = false;
+pp.contrast        = 1.75f;
+pp.brightness      = 0.32f;
+pp.obraDinnMode    = true;
+
+// &quot;8-bit&quot; preset
+pp.ditherStrength  = 1.0f;
+pp.paletteSize     = 16;
+pp.vignetteRadius  = 0.9f;
+pp.vignetteFeather = 0.575f;
+pp.scanlines       = true;
+pp.scanlineAlpha   = 0.09f;
+pp.contrast        = 1.1f;
+pp.brightness      = 0.25f;
+pp.obraDinnMode    = false;</code></pre>
                 </div>
             </div>
         </div>
 
         <figure>
-            <img width="65%" loading="lazy" src="../Images/Showcase/BitEngine-5.webp" alt="Obradex Engine view 5" />
+            <img style="width: 65%; max-width: 100%" loading="lazy" src="../Images/Showcase/BitEngine-5.webp" alt="Obradex Engine view 5" />
         </figure>
 
     </section>
@@ -100,45 +134,72 @@ pp.scanlines      = true;</code></pre>
     <section>
         <h2 class="underline" style="text-decoration-color: cadetblue">Lighting and fog</h2>
 
-        <p>Lighting is deliberately simple: Blinn-Phong, one sun (direction and colour), a constant ambient term and up to 8 point lights, each with colour, radius and intensity. Candles and fires are point lights whose intensity is modulated by a sum of sines, which looks less mechanical than a single sine. Exponential distance fog (density and colour tunable in the editor) blends far geometry towards a colour.</p>
+        <p>Lighting is deliberately simple: Blinn-Phong, one sun (direction and colour), a constant ambient term and up to 8 point lights (<code>kMaxPointLights = 8</code>), each with colour, radius and intensity. Candles and fires are point lights whose intensity is modulated every tick by three sines at different frequencies, which looks less mechanical than a single sine:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>World.cpp (light flicker)</p></div>
+                <div class="Sconsole">
+<pre><code>lc.flickerAccum += dt;
+float noise = std::sin(lc.flickerAccum * 7.3f)
+            + std::sin(lc.flickerAccum * 17.1f) * 0.3f
+            + std::sin(lc.flickerAccum * 3.7f)  * 0.6f;
+lc.intensity = 1.5f + noise * 0.15f;</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>Exponential distance fog (density and colour tunable in the editor) blends far geometry towards a colour.</p>
 
     </section>
 
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Never stretch: the letterbox</h2>
 
-        <p>A fixed 16:9 buffer has to live in windows of any size. The first version stretched it to the window, which distorts the image as soon as the window is not an exact multiple of 320 × 180. The fix is to compute one uniform scale and centre the result:</p>
+        <p>A fixed 16:9 buffer has to live in windows of any size. The first version stretched it to the window, which distorts the image as soon as the window is not an exact multiple of 320 × 180. The fix is one uniform scale, a centred viewport, and a black clear of the whole window first (that is what paints the bars):</p>
 
         <div class="snippet">
             <div class="Swindow">
-                <div class="Swindow-title"><p>Viewport for the blit (the maths)</p></div>
+                <div class="Swindow-title"><p>PostProcess::Apply</p></div>
                 <div class="Sconsole">
-<pre><code>scale = min(windowW / renderW, windowH / renderH)
-vpW   = renderW * scale
-vpH   = renderH * scale
-vpX   = (windowW - vpW) / 2
-vpY   = (windowH - vpH) / 2
-// clear the whole window to black first: that paints the bars</code></pre>
+<pre><code>float scaleX = static_cast&lt;float&gt;(windowW) / static_cast&lt;float&gt;(m_renderW);
+float scaleY = static_cast&lt;float&gt;(windowH) / static_cast&lt;float&gt;(m_renderH);
+float scale  = std::min(scaleX, scaleY);
+int vpW = static_cast&lt;int&gt;(m_renderW * scale);
+int vpH = static_cast&lt;int&gt;(m_renderH * scale);
+int vpX = (windowW - vpW) / 2;
+int vpY = (windowH - vpH) / 2;
+
+// GL_SCISSOR_TEST is left enabled by ImGui after its render pass.
+// Without disabling it first, glClear is clipped to ImGui&#x27;s last scissor
+// rect and the letterbox bars retain stale pixel content from prior frames.
+glBindFramebuffer(GL_FRAMEBUFFER, 0);
+glDisable(GL_SCISSOR_TEST);
+glViewport(0, 0, windowW, windowH);
+glClearColor(0.f, 0.f, 0.f, 1.f);
+glClear(GL_COLOR_BUFFER_BIT);
+glDisable(GL_DEPTH_TEST);
+
+glViewport(vpX, vpY, vpW, vpH);</code></pre>
                 </div>
             </div>
         </div>
 
-        <p>Two traps hid behind this. Dear ImGui leaves <code>GL_SCISSOR_TEST</code> enabled after drawing, so the next frame's <code>glClear</code> was clipped to ImGui's last rectangle and the bars kept stale pixels. And the framebuffer-size callback must not call <code>glViewport</code> itself, or it can override the low-res capture viewport mid-frame. Details in <a href="Obradex-3-Bugs.html">part 3</a>.</p>
+        <p>The scissor comment is the second trap hiding behind this: Dear ImGui leaves <code>GL_SCISSOR_TEST</code> enabled, so the next frame's clear was clipped. Details in <a href="Obradex-3-Bugs.html">part 3</a>.</p>
 
     </section>
 
     <section>
-        <h2 class="underline" style="text-decoration-color: royalblue">Textures and billboards</h2>
+        <h2 class="underline" style="text-decoration-color: royalblue">Textures</h2>
 
-        <p><code>TextureManager</code> returns a 1 × 1 white texture when a file fails to load, so a missing asset shows up as a white surface instead of a crash. Meshes have three UV modes: <strong>Stretch</strong> (0..1 once, the default), <strong>Tile</strong> (a fixed repeat count, independent of scale) and <strong>Fit</strong> (keeps the texture's aspect ratio and tiles the other axis).</p>
-        <p>Billboards are camera-facing quads, optionally locked to the Y axis for sign-pole behaviour. They draw after opaque geometry with depth test on (so walls hide them) and depth write off (so they never occlude each other).</p>
+        <p><code>TextureManager</code> keeps a 1 × 1 white texture and returns it when a file fails to load, so a missing asset shows up as a plain white surface instead of a crash. Meshes have three UV modes: <strong>Stretch</strong> (0..1 once, the default), <strong>Tile</strong> (a fixed repeat count, independent of scale) and <strong>Fit</strong> (keeps the texture's aspect ratio and tiles the other axis). A <code>BillboardComponent</code> struct (camera-facing quad) exists, but it is not wired into the world or the renderer yet.</p>
 
     </section>
 
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">What is missing</h2>
 
-        <p>No shadows yet (a single directional shadow map is planned), no normal maps, no skeletal animation.</p>
+        <p>No shadows yet (a single directional shadow map is on the roadmap), no normal maps, no skeletal animation.</p>
         <p>Previous: <a href="Obradex-1-Architecture.html">architecture</a>. Next: <a href="Obradex-3-Bugs.html">the bugs</a>.</p>
 
     </section>

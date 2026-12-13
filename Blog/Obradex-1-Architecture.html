@@ -48,7 +48,7 @@
         <p>This is the first of three posts. This one covers the skeleton (ownership, the loop, the scene). <a href="Obradex-2-Rendering.html">Part 2</a> covers the rendering and <a href="Obradex-3-Bugs.html">part 3</a> the bugs that cost me the most time.</p>
 
         <figure>
-            <img width="55%" loading="lazy" src="../Images/Showcase/BitEngine-4.webp" alt="Obradex Engine view 4" />
+            <img style="width: 55%; max-width: 100%" loading="lazy" src="../Images/Showcase/BitEngine-4.webp" alt="Obradex Engine view 4" />
         </figure>
 
     </section>
@@ -56,7 +56,7 @@
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Ownership: one singleton, everything else is RAII</h2>
 
-        <p><code>Engine::Get()</code> is the only singleton. It owns every subsystem through a <code>unique_ptr</code>, so shutdown is automatic: members are destroyed in reverse declaration order. The declaration order in <code>Engine.h</code> is therefore the destruction order, which is why adding a subsystem means thinking about where its line goes.</p>
+        <p><code>Engine::Get()</code> is the only singleton. It owns the subsystems through <code>unique_ptr</code> members, so shutdown is automatic: members are destroyed in reverse declaration order. The declaration order in <code>Engine.h</code> is therefore the destruction order, which is why adding a subsystem means thinking about where its line goes.</p>
 
         <div class="snippet">
             <div class="Swindow">
@@ -76,36 +76,73 @@
             </div>
         </div>
 
-        <p>The engine also runs a small state machine: <code>Uninitialized → MainMenu → Running ⇄ Paused</code>, with <code>GameOver</code> and <code>LevelComplete</code> both returning to <code>MainMenu</code>. Escape has a priority order while running: close an open container, else close the inventory, else pause.</p>
+        <p>The engine also runs a small state machine: <code>Uninitialized → MainMenu → Running ⇄ Paused</code>, with <code>GameOver</code> and <code>LevelComplete</code> both returning to <code>MainMenu</code>. Escape has a priority order: close an open container, else close the inventory, else toggle pause. Opening the inventory also pauses the simulation.</p>
 
     </section>
 
     <section>
-        <h2 class="underline" style="text-decoration-color: royalblue">The loop: poll first, fixed step, uncapped render</h2>
+        <h2 class="underline" style="text-decoration-color: royalblue">The loop: poll first, fixed step, one render per iteration</h2>
 
-        <p>The loop is a classic accumulator: simulation advances in fixed steps (default 60 Hz) and rendering is uncapped. The accumulator pattern is there to avoid the spiral of death on slow machines, where a frame that takes longer needs more steps, which makes the next frame longer.</p>
+        <p>The loop is a classic accumulator: simulation advances in fixed steps (<code>1 / targetFPS</code>) and rendering happens once per outer iteration. The frame time is clamped to 0.25 s, so a long stall (a breakpoint, dragging the window) cannot queue dozens of simulation steps afterwards. The simulation step only runs while the state is <code>Running</code>.</p>
 
         <div class="snippet">
             <div class="Swindow">
-                <div class="Swindow-title"><p>Engine::Run(), per frame</p></div>
+                <div class="Swindow-title"><p>Engine::Run() (initial guard omitted)</p></div>
                 <div class="Sconsole">
-<pre><code>PollEvents()      // glfwPollEvents: must come first
-ProcessInput()    // Input::Update(), hotkeys (F1, Escape, I)
-Update(dt)        // fixed timestep: World::Update(), Player::Update()
-Render()          // BeginFrame -&gt; RenderWorld -&gt; PostProcess -&gt; Present -&gt; ImGui</code></pre>
+<pre><code>void Engine::Run()
+{
+    m_timer-&gt;Reset();
+    const float fixedDt = 1.f / float(m_config.targetFPS);
+    float acc = 0.f;
+    while (!m_window-&gt;ShouldClose() &amp;&amp; m_state != EngineState::Shutdown)
+    {
+        float dt = m_timer-&gt;Tick();
+        if (dt &gt; 0.25f) dt = 0.25f;
+        acc += dt;
+
+        m_window-&gt;PollEvents();
+        ProcessInput();
+        while (acc &gt;= fixedDt)
+        {
+            if (m_state == EngineState::Running) Update(fixedDt);
+            acc -= fixedDt;
+        }
+        Render();
+        m_window-&gt;SwapBuffers();
+    }
+    Shutdown();
+}</code></pre>
                 </div>
             </div>
         </div>
 
-        <p>Two details here come from bugs, not from design. <code>PollEvents</code> being first is not a style choice (see part 3). And the player has two entry points: <code>Player::Update</code> runs inside the fixed step and can execute several times per rendered frame, while <code>Player::ProcessEvents</code> runs once per real frame. Anything triggered by a key press (interaction, jump) belongs in the second kind of function, or needs a latch.</p>
+        <p>Two details here come from bugs, not from design. <code>PollEvents</code> sits before <code>ProcessInput</code> because the other order reads last frame's keys (see part 3). And the player has two entry points: <code>Player::Update</code> runs inside the fixed step and can execute several times per rendered frame, while <code>Player::ProcessEvents</code> is called once per real frame from <code>ProcessInput</code>. Anything edge-triggered (interaction, jump) either belongs in the second kind of function or needs a latch.</p>
 
     </section>
 
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">The scene: entities and components, no ECS framework</h2>
 
-        <p>The scene is a <code>vector&lt;EntityRecord&gt;</code> where each record holds optional pointers to its components. Each component type lives in its own pre-reserved <code>std::vector</code> (capacity 1024). The target is around 512 entities, and at that size a plain loop over records is fast enough and far easier to debug than a full ECS.</p>
-        <p>Pre-reserving is not an optimisation, it is what keeps those raw pointers valid: a <code>push_back</code> that reallocates would leave every stored pointer dangling. That exact bug crashed the engine early on (part 3).</p>
+        <p>The scene is a <code>vector&lt;EntityRecord&gt;</code> where each record holds optional pointers to its components. Each component type lives in its own <code>std::vector</code>, and all of them are reserved up front. That is not an optimisation, it is what keeps those raw pointers valid: a <code>push_back</code> that reallocates would leave every stored pointer dangling. That exact bug crashed the engine early on (part 3).</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>World.cpp (the reserve block)</p></div>
+                <div class="Sconsole">
+<pre><code>constexpr size_t MAX = 1024;
+m_records.reserve(MAX);
+m_transforms.reserve(MAX);
+m_meshes.reserve(MAX);
+m_lights.reserve(MAX);
+m_interactables.reserve(MAX);
+m_triggers.reserve(MAX);
+m_collisions.reserve(MAX);
+m_containers.reserve(MAX);</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>Components: <strong>Transform</strong>, <strong>Mesh</strong> (mesh pointer plus albedo, specular, roughness), <strong>Interactable</strong> (prompt, reach range, <code>onInteract</code> callback), <strong>Light</strong> (point light with optional flicker), <strong>Trigger</strong> (AABB with enter/exit callbacks), <strong>Collision</strong> (solid AABB for player push-out) and <strong>Container</strong> (item list for the loot popup). Gameplay is wired with lambdas: a door, a pickup or an alarm is a factory that attaches the right components and a callback.</p>
 
         <div class="snippet">
             <div class="Swindow">
@@ -129,15 +166,14 @@ world.DestroyEntity(e);   // marks inactive; safe during iteration</code></pre>
             </div>
         </div>
 
-        <p>Components: <strong>Transform</strong>, <strong>Mesh</strong> (mesh pointer plus albedo, specular, roughness), <strong>Interactable</strong> (prompt, reach range, <code>onInteract</code> callback), <strong>Light</strong> (point light with candle flicker), <strong>Trigger</strong> (AABB with <code>onEnter</code>/<code>onExit</code>), <strong>Collision</strong> (solid AABB for player push-out) and <strong>Container</strong> (item list for the loot popup). Gameplay is wired with lambdas: a door, a pickup or an alarm is just a factory that attaches the right components and a callback.</p>
-        <p>The trade-off is a hard budget: past 1024 components of one type, the pointer guarantee is gone. For a first-person level of this size that is acceptable, and it is written down rather than hidden.</p>
+        <p>The trade-off is a hard budget: past 1024 components of one type, the pointer guarantee is gone. The limit is written down in <code>World.h</code> and in the docs rather than hidden.</p>
 
     </section>
 
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Levels are plain text, the editor is Dear ImGui</h2>
 
-        <p>Levels are <code>.lvl</code> text files: one <code>ENTITY ... END</code> block per object with a <code>TYPE</code> and a handful of keywords. The F1 overlay has Perf, Renderer, Player, World and Level Editor tabs, so I can tune post-processing, movement stats and placement live, then save the result.</p>
+        <p>Levels are <code>.lvl</code> text files: one <code>ENTITY ... END</code> block per object with a <code>TYPE</code> and a handful of keywords. The F1 overlay has Perf, Renderer, Player, World and Level Editor tabs, so I can tune post-processing, movement stats and placement live, then save the result. The repository ships a demo room, <code>Levels/alpha_demo.lvl</code>, which <code>Engine::StartGame</code> loads.</p>
 
         <div class="snippet">
             <div class="Swindow">
@@ -173,7 +209,7 @@ END</code></pre>
     <section>
         <h2 class="underline" style="text-decoration-color: cadetblue">Where it stands</h2>
 
-        <p>It is an alpha. Collision is AABB against solid components plus a floor plane; the roadmap lists OBB collision, a single directional shadow map, skeletal animation through Assimp, AI with visibility cones and noise detection, and weapons. One open bug is documented: standing up from a crouch has no headroom check, so you can clip into a low ceiling. The full list is in the <a href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/RoadmapAndIssues.md" target="_blank" rel="noopener">roadmap and fix log</a>.</p>
+        <p>It is an alpha. Collision is AABB against solid components plus a floor plane, with a kill-plane at -20 m. Implemented gameplay: main menu, pause, health with a game-over screen, an alarm that deals damage, containers with a loot popup and a flat-list inventory. The roadmap lists OBB collision, a single directional shadow map, skeletal animation through Assimp, AI with visibility cones and noise detection, and weapons. Billboards exist only as a component struct so far, and the inventory is not a grid yet. One open bug is documented: standing up from a crouch has no headroom check. The full list is in the <a href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/RoadmapAndIssues.md" target="_blank" rel="noopener">roadmap and fix log</a>.</p>
         <p>Next: <a href="Obradex-2-Rendering.html">how a 320 × 180 buffer becomes the Obra Dinn look</a>.</p>
 
     </section>
@@ -184,6 +220,7 @@ END</code></pre>
 </main>
 
 <div style="text-align:center; margin-top:1rem">
+    <a href="GameDevNintendo.html" class="cta-button">Previous</a>
     <a href="../Blog.html" class="cta-button secondary">Entries</a>
     <a href="Obradex-2-Rendering.html" class="cta-button">Next</a>
 </div>
