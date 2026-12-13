@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resources - Loris Moreau</title>
-  <link rel="icon" type="image/x-icon" href="Images/icon.webp">
+  <title>Resources | Loris Moreau</title>
+  <link rel="icon" type="image/webp" href="Images/icon.webp">
   
   <link rel="stylesheet" href="Styles/style.css">
   <link rel="stylesheet" href="Styles/TOC.css">
@@ -14,7 +14,12 @@
   <!-- SEO -->
   <meta name="author" content="Loris Moreau">
   <meta name="description" content="Curated resources on game programming, rendering, engine dev, maths, and more by Loris Moreau.">
-  <meta name="keywords" content="Loris Moreau, Resources, Game Dev, C++, Rendering, Unreal Engine, Houdini, Programming">
+  <link rel="canonical" href="https://loris-moreau.github.io/Resources.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Resources | Loris Moreau">
+  <meta property="og:description" content="Curated resources on game programming, rendering, engine dev, maths, and more by Loris Moreau.">
+  <meta property="og:url" content="https://loris-moreau.github.io/Resources.html">
+  <meta name="twitter:card" content="summary">
 </head>
 <body>
 
@@ -30,7 +35,7 @@
   <a href="#Maths">Maths &amp; Algorithms</a>
   <a href="#Engine">Engine Dev</a>
   <a href="#Render">Rendering</a>
-  <a href="#DOOG">DOOM</a>
+  <a href="#DOOM">DOOM</a>
   <a href="#TechArt">Tech Art</a>
   <a href="#Godot">Godot</a>
   <a href="#UE">Unreal Engine</a>
@@ -46,12 +51,12 @@
 
 <header>
   <!-- Navbar -->
-  <nav style="margin: 0 auto 2em auto;">
+  <nav aria-label="Main" style="margin: 0 auto 2em auto;">
     <ul>
       <li><a href="index.html" class="nav-brand">Loris Moreau</a></li>
       <li><a href="index.html">Main</a></li>
       <li><a href="Blog.html">Blog</a></li>
-      <li><a href="Resources.html">Resources</a></li>
+      <li><a href="Resources.html" aria-current="page">Resources</a></li>
     </ul>
   </nav>
   <div class="text-container" style="text-align: center; margin: 0 auto;">
@@ -63,17 +68,19 @@
   </div>
 </header>
 
+<main>
+
 <!-- Table of Contents, sentinel: when this scrolls off-screen the sidebar appears -->
 <section id="toc">
   <h2>Table of Contents</h2>
-  <nav class="toc-grid">
+  <nav class="toc-grid" aria-label="Table of contents">
     <a href="#General">General Knowledge</a>
     <a href="#Prog">Programming</a>
     <a href="#Design">Game Design</a>
     <a href="#Maths">Maths &amp; Algorithms</a>
     <a href="#Engine">Engine Dev</a>
     <a href="#Render">Rendering</a>
-    <a href="#DOOG">DOOM</a>
+    <a href="#DOOM">DOOM</a>
     <a href="#TechArt">Tech Art</a>
     <a href="#Godot">Godot</a>
     <a href="#UE">Unreal Engine</a>
@@ -91,102 +98,102 @@
 <!-- General Knowledge -->
 <section id="General">
   <h2 class="underline">General Knowledge</h2>
-  <h4 style="color: var(--text-color-bright);">Starting points for learning almost anything: free courses, books, roadmaps, and certification lists.</h4>
-  <p><a href="https://roadmap.sh/" target="_blank">Roadmap.sh</a> <i>step-by-step learning paths with resources for almost every field</i></p>
-  <p><a href="https://www.udemy.com/" target="_blank">Udemy</a> <i>courses are almost always on sale, plenty of free material too</i></p>
-  <p><a href="https://www.khanacademy.org/" target="_blank">Khan Academy</a></p>
-  <p><a href="https://github.com/PanXProject/awesome-certificates#readme" target="_blank">List of free certifications</a></p>
-  <p><a href="https://develop.games/#nav-skills" target="_blank">General game dev knowledge roadmap</a></p>
-  <p><a href="https://github.com/hackerkid/Mind-Expanding-Books#readme" target="_blank">Curated list of mind-expanding books</a></p>
-  <p><a href="https://github.com/sindresorhus/awesome" target="_blank">Awesome lists</a> <i>curated lists on every topic imaginable</i></p>
-  <p><a href="https://github.com/jwasham/coding-interview-university" target="_blank">Coding Interview University</a> <i>multi-month study plan for software engineers</i></p>
-  <p><a href="https://github.com/victorlaerte/awesome-it-quotes#readme" target="_blank">Famous IT quotes</a></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Starting points for learning almost anything: free courses, books, roadmaps, and certification lists.</p>
+  <p><a href="https://roadmap.sh/" target="_blank" rel="noopener">Roadmap.sh</a> <i>step-by-step learning paths with resources for almost every field</i></p>
+  <p><a href="https://www.udemy.com/" target="_blank" rel="noopener">Udemy</a> <i>courses are almost always on sale, plenty of free material too</i></p>
+  <p><a href="https://www.khanacademy.org/" target="_blank" rel="noopener">Khan Academy</a></p>
+  <p><a href="https://github.com/PanXProject/awesome-certificates#readme" target="_blank" rel="noopener">List of free certifications</a></p>
+  <p><a href="https://develop.games/#nav-skills" target="_blank" rel="noopener">General game dev knowledge roadmap</a></p>
+  <p><a href="https://github.com/hackerkid/Mind-Expanding-Books#readme" target="_blank" rel="noopener">Curated list of mind-expanding books</a></p>
+  <p><a href="https://github.com/sindresorhus/awesome" target="_blank" rel="noopener">Awesome lists</a> <i>curated lists on every topic imaginable</i></p>
+  <p><a href="https://github.com/jwasham/coding-interview-university" target="_blank" rel="noopener">Coding Interview University</a> <i>multi-month study plan for software engineers</i></p>
+  <p><a href="https://github.com/victorlaerte/awesome-it-quotes#readme" target="_blank" rel="noopener">Famous IT quotes</a></p>
 </section>
 
 <!-- Programming -->
 <section id="Prog">
   <h2 class="underline">Programming</h2>
-  <h4 style="color: var(--text-color-bright);">Books, references, learning platforms, and architecture patterns for software development and C++.</h4>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Books, references, learning platforms, and architecture patterns for software development and C++.</p>
   <p>
-    <a href="https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter28_Beyond_the_Kung-Fu_Circle_A_Flexible_System_for_Managing_NPC_Attacks.pdf" target="_blank">
+    <a href="https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter28_Beyond_the_Kung-Fu_Circle_A_Flexible_System_for_Managing_NPC_Attacks.pdf" target="_blank" rel="noopener">
     Belgian AI <i>(waffle)</i> NPC attack management systems</a>
   </p>
-  <p><a href="https://github.com/EbookFoundation/free-programming-books" target="_blank">Programming books in many languages</a> <i>(free)</i></p>
-  <p><a href="https://github.com/Loris-Moreau/Library" target="_blank">My personal library of PDFs &amp; ebooks</a></p>
+  <p><a href="https://github.com/EbookFoundation/free-programming-books" target="_blank" rel="noopener">Programming books in many languages</a> <i>(free)</i></p>
+  <p><a href="https://github.com/Loris-Moreau/Library" target="_blank" rel="noopener">My personal library of PDFs &amp; ebooks</a></p>
 
   <!-- Reading recommendations dropdown -->
   <details id="readingProg" class="reading-rec">
     <summary>My Reading Recommendations</summary>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Profesional/Cracking%20the%20Coding%20Interview%20-%20Gayle%20Laakmann%20McDowell%20(2015).pdf" target="_blank">Cracking the Coding Interview</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/C%2B%2B/Effective%20C%2B%2B%203rd%20Edition%20-%20Meyers%20(May%202005).pdf" target="_blank">Effective C++</a> <i>(3rd Ed.)</i></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Pro%20Git%202nd%20ed.pdf" target="_blank">Pro Git</a> <i>(2nd Ed.)</i></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Clean%20Code.pdf" target="_blank">Clean Code</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Refactoring%20Improving%20The%20Design%20Of%20Existing%20Code.pdf" target="_blank">Refactoring: Improving Existing Code</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Reversing%20Secrets%20of%20Reverse%20Engineering.pdf" target="_blank">Reversing: Secrets of Reverse Engineering</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Real%20World%20Maintainable%20Software.pdf" target="_blank">Real World Maintainable Software</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Python/Clever_Algorithms.pdf" target="_blank">Clever Algorithms</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Architecture%20%26%20Engines/03.GamePhysicsTheRestOfYourLife.pdf" target="_blank">Game Physics The Rest of Your Life</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Architecture%20%26%20Engines/Christer_Ericson-Real-Time_Collision_Detection-EN(3).pdf" target="_blank">Real-Time Collision Detection</a> <i>by Christer Ericson</i></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/C%2B%2B/A%20Tour%20of%20C%2B%2B.pdf" target="_blank">A Tour of C++</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/C%2B%2B/C%2B%2B%20Today.pdf" target="_blank">C++ Today</a></p>
-    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/C%23/(2020)%20Joseph%20Albahari%2C%20Eric%20Johannsen%20-%20C%23%208.0%20in%20a%20Nutshell_%20The%20Definitive%20Reference-O_Reilly%20Media.pdf" target="_blank">C# 8.0 in a Nutshell</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Profesional/Cracking%20the%20Coding%20Interview%20-%20Gayle%20Laakmann%20McDowell%20(2015).pdf" target="_blank" rel="noopener">Cracking the Coding Interview</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/C%2B%2B/Effective%20C%2B%2B%203rd%20Edition%20-%20Meyers%20(May%202005).pdf" target="_blank" rel="noopener">Effective C++</a> <i>(3rd Ed.)</i></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Pro%20Git%202nd%20ed.pdf" target="_blank" rel="noopener">Pro Git</a> <i>(2nd Ed.)</i></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Clean%20Code.pdf" target="_blank" rel="noopener">Clean Code</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Refactoring%20Improving%20The%20Design%20Of%20Existing%20Code.pdf" target="_blank" rel="noopener">Refactoring: Improving Existing Code</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Reversing%20Secrets%20of%20Reverse%20Engineering.pdf" target="_blank" rel="noopener">Reversing: Secrets of Reverse Engineering</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Real%20World%20Maintainable%20Software.pdf" target="_blank" rel="noopener">Real World Maintainable Software</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Python/Clever_Algorithms.pdf" target="_blank" rel="noopener">Clever Algorithms</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Architecture%20%26%20Engines/03.GamePhysicsTheRestOfYourLife.pdf" target="_blank" rel="noopener">Game Physics The Rest of Your Life</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Architecture%20%26%20Engines/Christer_Ericson-Real-Time_Collision_Detection-EN(3).pdf" target="_blank" rel="noopener">Real-Time Collision Detection</a> <i>by Christer Ericson</i></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/C%2B%2B/A%20Tour%20of%20C%2B%2B.pdf" target="_blank" rel="noopener">A Tour of C++</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/C%2B%2B/C%2B%2B%20Today.pdf" target="_blank" rel="noopener">C++ Today</a></p>
+    <p><a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/C%23/(2020)%20Joseph%20Albahari%2C%20Eric%20Johannsen%20-%20C%23%208.0%20in%20a%20Nutshell_%20The%20Definitive%20Reference-O_Reilly%20Media.pdf" target="_blank" rel="noopener">C# 8.0 in a Nutshell</a></p>
   </details>
 
-  <p><a href="https://github.com/GunterMueller/Books-3" target="_blank">Programming books archive</a></p>
-  <p><a href="https://github.com/MurugeshMarvel/Books" target="_blank">Deep / Machine Learning &amp; AI books</a></p>
-  <p><a href="https://www.codecademy.com/resources/cheatsheets/language/c-plus-plus" target="_blank">C++ cheat sheet</a></p>
-  <p><a href="https://learnxinyminutes.com/" target="_blank">Learn X in Y Minutes</a> <i>quick-start syntax guides for any language</i></p>
-  <p><a href="https://github.com/practical-tutorials/project-based-learning" target="_blank">Project-Based Learning</a></p>
-  <p><a href="https://github.com/codecrafters-io/build-your-own-x" target="_blank">Build Your Own X</a> <i>implement Redis, Git, Docker, etc... from scratch</i></p>
-  <p><a href="https://architectural-patterns.net/data-context-interaction" target="_blank">Data Context Interaction pattern</a><br></p>
-  <h4>Separates what the system <strong>is</strong> <i>(data)</i> from what it <strong>does</strong> <i>(context)</i>, makes purpose of code more readable.</h4>
-  <p><a href="https://www.freecodecamp.org/" target="_blank">freeCodeCamp</a></p>
-  <p><a href="https://cgold.readthedocs.io/en/latest/index.html" target="_blank">The Hitchhiker's Guide to CMake</a></p>
+  <p><a href="https://github.com/GunterMueller/Books-3" target="_blank" rel="noopener">Programming books archive</a></p>
+  <p><a href="https://github.com/MurugeshMarvel/Books" target="_blank" rel="noopener">Deep / Machine Learning &amp; AI books</a></p>
+  <p><a href="https://www.codecademy.com/resources/cheatsheets/language/c-plus-plus" target="_blank" rel="noopener">C++ cheat sheet</a></p>
+  <p><a href="https://learnxinyminutes.com/" target="_blank" rel="noopener">Learn X in Y Minutes</a> <i>quick-start syntax guides for any language</i></p>
+  <p><a href="https://github.com/practical-tutorials/project-based-learning" target="_blank" rel="noopener">Project-Based Learning</a></p>
+  <p><a href="https://github.com/codecrafters-io/build-your-own-x" target="_blank" rel="noopener">Build Your Own X</a> <i>implement Redis, Git, Docker, etc... from scratch</i></p>
+  <p><a href="https://architectural-patterns.net/data-context-interaction" target="_blank" rel="noopener">Data Context Interaction pattern</a><br></p>
+  <p class="section-subtitle">Separates what the system <strong>is</strong> <i>(data)</i> from what it <strong>does</strong> <i>(context)</i>, makes purpose of code more readable.</p>
+  <p><a href="https://www.freecodecamp.org/" target="_blank" rel="noopener">freeCodeCamp</a></p>
+  <p><a href="https://cgold.readthedocs.io/en/latest/index.html" target="_blank" rel="noopener">The Hitchhiker's Guide to CMake</a></p>
 </section>
 
 <!-- Game Design -->
 <section id="Design">
   <h2 class="underline">Game Design</h2>
-  <h4 style="color: var(--text-color-bright);">Books, channels, and articles on the craft of designing games that feel good to play.</h4>
-  <p><a href="https://github.com/ellisonleao/magictools#readme" target="_blank">MagicTools</a> <i>massive list of game development tools and frameworks</i></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Books, channels, and articles on the craft of designing games that feel good to play.</p>
+  <p><a href="https://github.com/ellisonleao/magictools#readme" target="_blank" rel="noopener">MagicTools</a> <i>massive list of game development tools and frameworks</i></p>
   <p>
-    <a href="https://github.com/Loris-Moreau/Library/blob/main/Game%20Design/Jesse%20Schell%20-%20The%20Art%20of%20Game%20Design%2C%202nd%20Edition%20(2015%2C%20A%20K%20Peters_CRC%20Press).epub" target="_blank">
+    <a href="https://github.com/Loris-Moreau/Library/blob/main/Game%20Design/Jesse%20Schell%20-%20The%20Art%20of%20Game%20Design%2C%202nd%20Edition%20(2015%2C%20A%20K%20Peters_CRC%20Press).epub" target="_blank" rel="noopener">
     The Art of Game Design</a> <i>by Jesse Schell</i>
   </p>
   <p>
-    <a href="https://github.com/Loris-Moreau/Library/blob/main/Game%20Design/Introduction%20to%20Game%20Design%2C%20Prototyping%2C%20and%20Development.pdf" target="_blank">
+    <a href="https://github.com/Loris-Moreau/Library/blob/main/Game%20Design/Introduction%20to%20Game%20Design%2C%20Prototyping%2C%20and%20Development.pdf" target="_blank" rel="noopener">
     Introduction to Game Design, Prototyping, and Development</a>
   </p>
-  <p><a href="https://www.youtube.com/@sora_sakurai_en" target="_blank">Masahiro Sakurai on Creating Games</a> <i>(YouTube channel)</i></p>
-  <p><a href="https://iwataasks.nintendo.com/" target="_blank">Iwata Asks</a> <i>Satoru Iwata interviews Nintendo developers</i></p>
-  <p><a href="https://celiahodent.com/" target="_blank">Psychology of Games</a> <i>by Celia Hodent</i></p>
+  <p><a href="https://www.youtube.com/@sora_sakurai_en" target="_blank" rel="noopener">Masahiro Sakurai on Creating Games</a> <i>(YouTube channel)</i></p>
+  <p><a href="https://iwataasks.nintendo.com/" target="_blank" rel="noopener">Iwata Asks</a> <i>Satoru Iwata interviews Nintendo developers</i></p>
+  <p><a href="https://celiahodent.com/" target="_blank" rel="noopener">Psychology of Games</a> <i>by Celia Hodent</i></p>
 </section>
 
-<!-- Maths & Algorithms -->
+<!-- Maths &amp; Algorithms -->
 <section id="Maths">
   <h2 class="underline">Maths &amp; Algorithms</h2>
-  <h4 style="color: var(--text-color-bright);">Videos and articles covering the maths behind rendering, physics, and game programming: quaternions, collision, and more.</h4>
-  <p><a href="https://www.youtube.com/@JoshsHandle" target="_blank">Josh's Handle</a> <i>algorithms &amp; maths explained clearly</i></p>
-  <p><a href="https://www.youtube.com/@acegikmo" target="_blank">Freya Holmer</a> <i>tech art, maths, game dev</i></p>
-  <p><a href="https://youtu.be/PMvIWws8WEo?si=GXwzLWf6zPWFdNmt" target="_blank">Quaternion talk by Freya Holmer</a> <i>very interesting.</i></p>
-  <p><a href="https://www.3dgep.com/understanding-quaternions/" target="_blank">Understanding Quaternions</a> <i>(article)</i></p>
-  <p><a href="https://www.youtube.com/watch?v=zjMuIxRvygQ" target="_blank">Understanding Quaternions</a> <i>(video)</i></p>
-  <p><a href="https://lisyarus.github.io/blog/" target="_blank">Lisyarus blog</a> <i>maths, simulation, graphics, game dev</i></p>
-  <p><a href="https://gamedev.stackexchange.com/questions/18436/most-efficient-aabb-vs-ray-collision-algorithms" target="_blank">Efficient AABB vs Ray collision algorithms</a></p>
-  <p><a href="https://www.youtube.com/@argonautcode" target="_blank">Argonaut Code</a> <i>maths &amp; algorithms well explained</i></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Videos and articles covering the maths behind rendering, physics, and game programming: quaternions, collision, and more.</p>
+  <p><a href="https://www.youtube.com/@JoshsHandle" target="_blank" rel="noopener">Josh's Handle</a> <i>algorithms &amp; maths explained clearly</i></p>
+  <p><a href="https://www.youtube.com/@acegikmo" target="_blank" rel="noopener">Freya Holmer</a> <i>tech art, maths, game dev</i></p>
+  <p><a href="https://youtu.be/PMvIWws8WEo?si=GXwzLWf6zPWFdNmt" target="_blank" rel="noopener">Quaternion talk by Freya Holmer</a> <i>very interesting.</i></p>
+  <p><a href="https://www.3dgep.com/understanding-quaternions/" target="_blank" rel="noopener">Understanding Quaternions</a> <i>(article)</i></p>
+  <p><a href="https://www.youtube.com/watch?v=zjMuIxRvygQ" target="_blank" rel="noopener">Understanding Quaternions</a> <i>(video)</i></p>
+  <p><a href="https://lisyarus.github.io/blog/" target="_blank" rel="noopener">Lisyarus blog</a> <i>maths, simulation, graphics, game dev</i></p>
+  <p><a href="https://gamedev.stackexchange.com/questions/18436/most-efficient-aabb-vs-ray-collision-algorithms" target="_blank" rel="noopener">Efficient AABB vs Ray collision algorithms</a></p>
+  <p><a href="https://www.youtube.com/@argonautcode" target="_blank" rel="noopener">Argonaut Code</a> <i>maths &amp; algorithms well explained</i></p>
 </section>
 
 <!-- Engine -->
 <section id="Engine">
   <h2 class="underline">Engine Development</h2>
-  <h4 style="color: var(--text-color-bright);">Resources for building 3D engines from scratch, OpenGL, and engine architecture.</h4>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Resources for building 3D engines from scratch, OpenGL, and engine architecture.</p>
   
   <!-- TODO: add more engine resources -->
   
-  <p><a href="https://www.youtube.com/@PardCode" target="_blank">PardCode</a> <i>3D Engine in C++ tutorial series</i></p>
-  <p><a href="https://learnopengl.com/" target="_blank">Learn OpenGL</a> <i>comprehensive OpenGL tutorial site</i></p>
+  <p><a href="https://www.youtube.com/@PardCode" target="_blank" rel="noopener">PardCode</a> <i>3D Engine in C++ tutorial series</i></p>
+  <p><a href="https://learnopengl.com/" target="_blank" rel="noopener">Learn OpenGL</a> <i>comprehensive OpenGL tutorial site</i></p>
   <p>
-    <a href="https://github.com/Loris-Moreau/Library/tree/main/Programming/Architecture%20%26%20Engines" target="_blank">
+    <a href="https://github.com/Loris-Moreau/Library/tree/main/Programming/Architecture%20%26%20Engines" target="_blank" rel="noopener">
     Game engine resources</a> <i>(PDFs &amp; notes)</i>
   </p>
 </section>
@@ -194,118 +201,118 @@
 <!-- Rendering -->
 <section id="Render">
   <h2 class="underline">Rendering</h2>
-  <h4 style="color: var(--text-color-bright);">Deep dives into raytracing, PBR, rasterisation, and real-time rendering techniques.</h4>
-  <p><a href="https://raytracing.github.io/" target="_blank">Ray Tracing in One Weekend series</a> <i>Peter Shirley</i></p>
-  <p><a href="https://pbr-book.org/4ed/contents" target="_blank">Physically Based Rendering: From Theory to Implementation</a> <i>(PBR Book, 4th ed.)</i></p>
-  <p><a href="https://www.youtube.com/@SebastianLague" target="_blank">Sebastian Lague</a> <i>C++ rendering &amp; simulations</i></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Deep dives into raytracing, PBR, rasterisation, and real-time rendering techniques.</p>
+  <p><a href="https://raytracing.github.io/" target="_blank" rel="noopener">Ray Tracing in One Weekend series</a> <i>Peter Shirley</i></p>
+  <p><a href="https://pbr-book.org/4ed/contents" target="_blank" rel="noopener">Physically Based Rendering: From Theory to Implementation</a> <i>(PBR Book, 4th ed.)</i></p>
+  <p><a href="https://www.youtube.com/@SebastianLague" target="_blank" rel="noopener">Sebastian Lague</a> <i>C++ rendering &amp; simulations</i></p>
   <p>
-    <a href="https://media.gdcvault.com/gdc2025/Slides/Palko_Martin_Revolutionizing_Texture_Pipelines.pdf" target="_blank">EA's Journey with Texture Pipelines</a>
+    <a href="https://media.gdcvault.com/gdc2025/Slides/Palko_Martin_Revolutionizing_Texture_Pipelines.pdf" target="_blank" rel="noopener">EA's Journey with Texture Pipelines</a>
     <i>by Martin Palko (GDC 2025)</i>
   </p>
-  <p><a href="https://learn.microsoft.com/en-us/shows/introduction-to-c-and-directx-game-development/" target="_blank">DirectX game development</a> <i>(Microsoft)</i></p>
+  <p><a href="https://learn.microsoft.com/en-us/shows/introduction-to-c-and-directx-game-development/" target="_blank" rel="noopener">DirectX game development</a> <i>(Microsoft)</i></p>
   <p>
-    <a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Rendering%20%26%20Shading/Introduction%20to%203D%20Game%20Programming%20with%20Directx%2012%20-%20Frank%20Luna%20(2016).pdf" target="_blank">
+    <a href="https://github.com/Loris-Moreau/Library/blob/main/Programming/Rendering%20%26%20Shading/Introduction%20to%203D%20Game%20Programming%20with%20Directx%2012%20-%20Frank%20Luna%20(2016).pdf" target="_blank" rel="noopener">
     Introduction to 3D Game Programming with DirectX 12</a> <i>by Frank Luna</i>
   </p>
 </section>
 
 <!-- DOOM -->
-<section id="DOOG">
+<section id="DOOM">
   <h2 class="underline">DOOM</h2>
-  <!-- <h4 style="color: var(--text-color-bright);">Everything about how id Software's classic was built, highly relevant to anyone building low-level renderers.</h4> -->
-  <p><a href="https://fabiensanglard.net/gebbdoom/" target="_blank">Game Engine Black Book: DOOM</a> <i>by Fabien Sanglard</i></p>
-  <p><a href="https://github.com/id-Software/DOOM" target="_blank">DOOM source code</a></p>
-  <p><a href="https://www.youtube.com/watch?v=e0W65ScZmQw" target="_blank">DOOM rendering overview</a></p>
-  <p><a href="https://github.com/mausimus/rtdoom" target="_blank">rtdoom</a> <i>DOOM rendered in C++</i></p>
+  <!-- <p class="section-subtitle" style="color: var(--text-color-bright);">Everything about how id Software's classic was built, highly relevant to anyone building low-level renderers.</p> -->
+  <p><a href="https://fabiensanglard.net/gebbdoom/" target="_blank" rel="noopener">Game Engine Black Book: DOOM</a> <i>by Fabien Sanglard</i></p>
+  <p><a href="https://github.com/id-Software/DOOM" target="_blank" rel="noopener">DOOM source code</a></p>
+  <p><a href="https://www.youtube.com/watch?v=e0W65ScZmQw" target="_blank" rel="noopener">DOOM rendering overview</a></p>
+  <p><a href="https://github.com/mausimus/rtdoom" target="_blank" rel="noopener">rtdoom</a> <i>DOOM rendered in C++</i></p>
 </section>
 
 <!-- Tech Art -->
 <section id="TechArt">
   <h2 class="underline">Tech Art</h2>
-  <h4 style="color: var(--text-color-bright);">Houdini tutorials and tech-art breakdowns for procedural content and visual effects.</h4>
-  <p><a href="https://www.youtube.com/@RickBanks" target="_blank">Houdini tutorials</a> <i>(English) by Rick Banks</i></p>
-  <p><a href="https://www.youtube.com/@laurentletzLeMeilleur" target="_blank">Houdini tutorials</a> <i>(French) by Laurent Letz</i></p>
-  <p><a href="https://adrienlambert.artstation.com/" target="_blank">Houdini tutorials &amp; breakdowns</a> <i>by Adrien Lambert</i>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Houdini tutorials and tech-art breakdowns for procedural content and visual effects.</p>
+  <p><a href="https://www.youtube.com/@RickBanks" target="_blank" rel="noopener">Houdini tutorials</a> <i>(English) by Rick Banks</i></p>
+  <p><a href="https://www.youtube.com/@laurentletzLeMeilleur" target="_blank" rel="noopener">Houdini tutorials</a> <i>(French) by Laurent Letz</i></p>
+  <p><a href="https://adrienlambert.artstation.com/" target="_blank" rel="noopener">Houdini tutorials &amp; breakdowns</a> <i>by Adrien Lambert</i>
   </p>
-  <p><a href="https://simonschreibt.de/" target="_blank">VFX &amp; tech art breakdowns</a> <i>by Simon Schreibt</i></p>
+  <p><a href="https://simonschreibt.de/" target="_blank" rel="noopener">VFX &amp; tech art breakdowns</a> <i>by Simon Schreibt</i></p>
 </section>
 
 <!-- Godot -->
 <section id="Godot">
   <h2 class="underline">Godot</h2>
-  <!-- <h4 style="color: var(--text-color-bright);">Getting started with Godot, tutorials, node references, and curated lists.</h4> -->
-  <p><a href="https://www.youtube.com/watch?app=desktop&v=QKgTZWbwD1U" target="_blank">Godot in 100 Seconds</a></p>
-  <p><a href="https://catlikecoding.com/godot/" target="_blank">Catlike Coding</a> <i>Godot tutorials</i></p>
-  <p><a href="https://github.com/godotengine/awesome-godot#readme" target="_blank">Awesome Godot</a> <i>free games, plugins, add-ons and scripts</i></p>
-  <p><a href="https://youtu.be/tO2gthp45MA?si=nrWjxlt9Ex9ooXVh" target="_blank">All Godot Nodes Explained</a> <i>(Godot 4)</i></p>
+  <!-- <p class="section-subtitle" style="color: var(--text-color-bright);">Getting started with Godot, tutorials, node references, and curated lists.</p> -->
+  <p><a href="https://www.youtube.com/watch?app=desktop&amp;v=QKgTZWbwD1U" target="_blank" rel="noopener">Godot in 100 Seconds</a></p>
+  <p><a href="https://catlikecoding.com/godot/" target="_blank" rel="noopener">Catlike Coding</a> <i>Godot tutorials</i></p>
+  <p><a href="https://github.com/godotengine/awesome-godot#readme" target="_blank" rel="noopener">Awesome Godot</a> <i>free games, plugins, add-ons and scripts</i></p>
+  <p><a href="https://youtu.be/tO2gthp45MA?si=nrWjxlt9Ex9ooXVh" target="_blank" rel="noopener">All Godot Nodes Explained</a> <i>(Godot 4)</i></p>
 </section>
 
 <!-- Unreal Engine -->
 <section id="UE">
   <h2 class="underline">Unreal Engine</h2>
-  <h4 style="color: var(--text-color-bright);">
+  <p class="section-subtitle" style="color: var(--text-color-bright);">
     The two first links below are the best unofficial UE documentation I have found, highly recommend reading them before anything else.
-  </h4>
+  </p>
   <p>
-    <a href="https://messy-goal-4aa.notion.site/Miya-s-Unreal-Engine-Notes-218f1b0894bb80e49020dcabd10dfbe4" target="_blank">
+    <a href="https://messy-goal-4aa.notion.site/Miya-s-Unreal-Engine-Notes-218f1b0894bb80e49020dcabd10dfbe4" target="_blank" rel="noopener">
       The most comprehensive community documentation on UE</a>
     <i>by Miya Loustalot</i>
   </p>
   <p>
-    <a href="https://flassari.notion.site/Ari-s-Unreal-Engine-Notes-1a75e43f4014464984d4fae0617e5cef" target="_blank">
+    <a href="https://flassari.notion.site/Ari-s-Unreal-Engine-Notes-1a75e43f4014464984d4fae0617e5cef" target="_blank" rel="noopener">
       UE Notes, learnings, cheat sheets, tips &amp; tricks</a>
     <i>by Ari Arnbjörnsson</i>
   </p>
-  <p><a href="https://tomlooman.com" target="_blank">Tom Looman</a> <i>Unreal Engine 5 Courses for Programmers and Tech
+  <p><a href="https://tomlooman.com" target="_blank" rel="noopener">Tom Looman</a> <i>Unreal Engine 5 Courses for Programmers and Tech
     Artists</i></p>
-  <p><a href="https://unreal-garden.com/#unreal-documentation" target="_blank">Unreal Garden</a> <i>Unreal Engine learning community</i></p>
-  <p><a href="https://unrealdirective.com/resources/asset-naming-conventions" target="_blank">Unreal Engine asset naming conventions</a></p>
-  <p><a href="https://www.youtube.com/@CorebGames" target="_blank">CorebGames</a> <i>Unreal Engine effects</i></p>
-  <p><a href="https://www.youtube.com/@RyanLaley" target="_blank">Ryan Laley</a> <i>Unreal Engine tutorials</i></p>
+  <p><a href="https://unreal-garden.com/#unreal-documentation" target="_blank" rel="noopener">Unreal Garden</a> <i>Unreal Engine learning community</i></p>
+  <p><a href="https://unrealdirective.com/resources/asset-naming-conventions" target="_blank" rel="noopener">Unreal Engine asset naming conventions</a></p>
+  <p><a href="https://www.youtube.com/@CorebGames" target="_blank" rel="noopener">CorebGames</a> <i>Unreal Engine effects</i></p>
+  <p><a href="https://www.youtube.com/@RyanLaley" target="_blank" rel="noopener">Ryan Laley</a> <i>Unreal Engine tutorials</i></p>
 </section>
 
 <!-- Unity -->
 <section id="Unity">
   <h2 class="underline">Unity</h2>
-  <!--<h4 style="color: var(--text-color-bright);">High-quality Unity tutorials, highly recommended even if you primarily use other engines.</h4>-->
-  <p><a href="https://catlikecoding.com/unity/tutorials/" target="_blank">Catlike Coding</a> <i>Unity tutorials</i></p>
+  <!--<p class="section-subtitle" style="color: var(--text-color-bright);">High-quality Unity tutorials, highly recommended even if you primarily use other engines.</p>-->
+  <p><a href="https://catlikecoding.com/unity/tutorials/" target="_blank" rel="noopener">Catlike Coding</a> <i>Unity tutorials</i></p>
 </section>
 
 <!-- MOOCs -->
 <section id="MOOCs">
   <h2 class="underline">MOOCs</h2>
-  <h4 style="color: var(--text-color-bright);">Massive Open Online Course</h4>
-  <p><a href="https://www.epfl.ch/education/phd/doctoral-studies-structure/doctoral-courses/edoc-moocs/" target="_blank">EPFL</a> <i>doctoral MOOC catalogue</i></p>
-  <p><a href="https://online.stanford.edu/content-gallery" target="_blank">Stanford</a> <i>free online content</i></p>
-  <p><a href="https://academicearth.org/" target="_blank">Academic Earth</a> <i>curated university lectures</i></p>
-  <p><a href="https://www.udacity.com/" target="_blank">Udacity</a> <i>(same model as <a href="#General">Udemy</a>)</i></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Massive Open Online Course</p>
+  <p><a href="https://www.epfl.ch/education/phd/doctoral-studies-structure/doctoral-courses/edoc-moocs/" target="_blank" rel="noopener">EPFL</a> <i>doctoral MOOC catalogue</i></p>
+  <p><a href="https://online.stanford.edu/content-gallery" target="_blank" rel="noopener">Stanford</a> <i>free online content</i></p>
+  <p><a href="https://academicearth.org/" target="_blank" rel="noopener">Academic Earth</a> <i>curated university lectures</i></p>
+  <p><a href="https://www.udacity.com/" target="_blank" rel="noopener">Udacity</a> <i>(same model as <a href="#General">Udemy</a>)</i></p>
 </section>
 
-<!-- HTML & CSS -->
+<!-- HTML &amp; CSS -->
 <section id="HtmlCss">
   <h2 class="underline">HTML &amp; CSS</h2>
-  <h4 style="color: var(--text-color-bright);">For building and maintaining sites like this one, <i>hopefully better</i>.</h4>
-  <p><a href="https://codeguide.co/" target="_blank">Code Guide</a> <i>HTML &amp; CSS best practices</i></p>
-  <p><a href="https://www.w3schools.com/html/" target="_blank">W3Schools HTML reference</a></p>
-  <p><a href="https://www.w3schools.com/css/" target="_blank">W3Schools CSS reference</a></p>
-  <p><a href="https://uiverse.io/" target="_blank">UI Verse</a> <i>CSS component templates</i></p>
-  <p><a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank">MDN Web Docs</a> <i>HTML reference</i></p>
-  <p><a href="https://pagespeed.web.dev/" target="_blank">PageSpeed Insights</a> <i>site performance analysis</i></p>
-  <p><a href="https://dequeuniversity.com/rules/axe/4.10/color-contrast" target="_blank">Color Contrast Analyzer</a></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">For building and maintaining sites like this one, <i>hopefully better</i>.</p>
+  <p><a href="https://codeguide.co/" target="_blank" rel="noopener">Code Guide</a> <i>HTML &amp; CSS best practices</i></p>
+  <p><a href="https://www.w3schools.com/html/" target="_blank" rel="noopener">W3Schools HTML reference</a></p>
+  <p><a href="https://www.w3schools.com/css/" target="_blank" rel="noopener">W3Schools CSS reference</a></p>
+  <p><a href="https://uiverse.io/" target="_blank" rel="noopener">UI Verse</a> <i>CSS component templates</i></p>
+  <p><a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener">MDN Web Docs</a> <i>HTML reference</i></p>
+  <p><a href="https://pagespeed.web.dev/" target="_blank" rel="noopener">PageSpeed Insights</a> <i>site performance analysis</i></p>
+  <p><a href="https://dequeuniversity.com/rules/axe/4.10/color-contrast" target="_blank" rel="noopener">Color Contrast Analyzer</a></p>
 </section>
 
-<!-- Blogs & Websites -->
+<!-- Blogs &amp; Websites -->
 <section id="BlogsWebsites">
   <h2 class="underline">Blogs &amp; Websites</h2>
-  <h4 style="color: var(--text-color-bright);">Hosting, design tools, accessibility, and writing tips for developer blogs and sites.</h4>
-  <p><a href="https://pages.github.com/" target="_blank">GitHub Pages</a></p>
-  <p><a href="https://www.figma.com/" target="_blank">Figma</a> <i>layout design</i></p>
-  <p><a href="https://www.checklist.design" target="_blank">Website Design Checklist</a></p>
-  <p><a href="https://webaim.org/" target="_blank">WebAIM</a> <i>accessibility for websites</i></p>
-  <p><a href="https://www.webdesignmuseum.org/" target="_blank">Web Design Museum</a></p>
-  <p><a href="https://towebp.app/" target="_blank">ToWebP</a> <i>convert images to WebP format</i></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Hosting, design tools, accessibility, and writing tips for developer blogs and sites.</p>
+  <p><a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a></p>
+  <p><a href="https://www.figma.com/" target="_blank" rel="noopener">Figma</a> <i>layout design</i></p>
+  <p><a href="https://www.checklist.design" target="_blank" rel="noopener">Website Design Checklist</a></p>
+  <p><a href="https://webaim.org/" target="_blank" rel="noopener">WebAIM</a> <i>accessibility for websites</i></p>
+  <p><a href="https://www.webdesignmuseum.org/" target="_blank" rel="noopener">Web Design Museum</a></p>
+  <p><a href="https://towebp.app/" target="_blank" rel="noopener">ToWebP</a> <i>convert images to WebP format</i></p>
   <p>
-    <a href="https://www.hanselman.com/blog/found-video-social-networking-for-developers-and-making-your-blog-suck-less" target="_blank">Make Your Blog Suck Less</a>
+    <a href="https://www.hanselman.com/blog/found-video-social-networking-for-developers-and-making-your-blog-suck-less" target="_blank" rel="noopener">Make Your Blog Suck Less</a>
     <i>by Scott Hanselman</i>
   </p>
 </section>
@@ -313,22 +320,22 @@
 <!-- Cybersecurity -->
 <section id="Cybersecurity">
   <h2 class="underline">Cybersecurity</h2>
-  <h4 style="color: var(--text-color-bright);">Entry points for ethical hacking and security research.</h4>
-  <p><a href="https://roadmap.sh/r/ethical-hacking-yyvh9" target="_blank">Ethical Hacking Roadmap</a></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Entry points for ethical hacking and security research.</p>
+  <p><a href="https://roadmap.sh/r/ethical-hacking-yyvh9" target="_blank" rel="noopener">Ethical Hacking Roadmap</a></p>
   <!--
-  <p><a href="https://owasp.org/" target="_blank">OWASP</a> <i>Open Web Application Security Project</i></p>
-  <p><a href="https://www.hackerone.com/" target="_blank">HackerOne</a> <i>bug bounties &amp; challenges</i></p>
+  <p><a href="https://owasp.org/" target="_blank" rel="noopener">OWASP</a> <i>Open Web Application Security Project</i></p>
+  <p><a href="https://www.hackerone.com/" target="_blank" rel="noopener">HackerOne</a> <i>bug bounties &amp; challenges</i></p>
   -->
-  <p><a href="https://shop.hak5.org/" target="_blank">Pentesting tools &amp; hardware</a></p>
+  <p><a href="https://shop.hak5.org/" target="_blank" rel="noopener">Pentesting tools &amp; hardware</a></p>
 </section>
 
 <!-- Languages -->
 <section id="Languages">
   <h2 class="underline">Language Learning</h2>
-  <h4 style="color: var(--text-color-bright);">Resources for learning spoken languages</h4>
-  <p><a href="https://www.reddit.com/r/languagelearning/wiki/resources/" target="_blank">reddit community resource wiki</a></p>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Resources for learning spoken languages</p>
+  <p><a href="https://www.reddit.com/r/languagelearning/wiki/resources/" target="_blank" rel="noopener">reddit community resource wiki</a></p>
   <p>
-    <a href="https://www.reddit.com/r/languagelearning/comments/5m5426/discord_language_learning_servers_masterlist/" target="_blank">
+    <a href="https://www.reddit.com/r/languagelearning/comments/5m5426/discord_language_learning_servers_masterlist/" target="_blank" rel="noopener">
     Language exchange Discord servers master-list</a>
   </p>
 </section>
@@ -336,59 +343,59 @@
 <!-- Miscellaneous -->
 <section id="Miscellaneous">
   <h2 class="underline">Miscellaneous</h2>
-  <h4 style="color: var(--text-color-bright);">Handy references that don't fit elsewhere.</h4>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Handy references that don't fit elsewhere.</p>
   <p>
-    <a href="https://www.amazon.com/Efficient-Linux-Command-Line-Command-Line/dp/1098113403/" target="_blank">Efficient Linux Command Line</a>
+    <a href="https://www.amazon.com/Efficient-Linux-Command-Line-Command-Line/dp/1098113403/" target="_blank" rel="noopener">Efficient Linux Command Line</a>
     <i>(not free ~30€)</i>
   </p>
-  <p><a href="https://sonniss.com/gameaudiogdc" target="_blank">GDC Sound Bank</a> <i>free professional audio assets</i></p>
-  <p><a href="https://fabiensanglard.net/usbcheat/index.html" target="_blank">USB Cheat Sheet</a></p>
+  <p><a href="https://sonniss.com/gameaudiogdc" target="_blank" rel="noopener">GDC Sound Bank</a> <i>free professional audio assets</i></p>
+  <p><a href="https://fabiensanglard.net/usbcheat/index.html" target="_blank" rel="noopener">USB Cheat Sheet</a></p>
 </section>
 
 <!-- Setup -->
 <section id="Setup">
   <h2 class="underline">Setup</h2>
-  <h4 style="color: var(--text-color-bright);">Hardware I personally use and/or recommend for a comfortable/efficient workstation.</h4>
+  <p class="section-subtitle" style="color: var(--text-color-bright);">Hardware I personally use and/or recommend for a comfortable/efficient workstation.</p>
 
   <!-- Computer -->
-  <p><a href="https://frame.work" target="_blank">Framework Laptop</a> <i>(modular, upgradable, repairable, ~1,400 ~ 4,300 €)</i></p>
+  <p><a href="https://frame.work" target="_blank" rel="noopener">Framework Laptop</a> <i>(modular, upgradable, repairable, ~1,400 ~ 4,300 €)</i></p>
 
   <!-- Input devices -->
   <p>
-    <a href="https://evoluent.com/products/vm4r/" target="_blank">Vertical Mouse</a> <i>(~90 €)</i>
+    <a href="https://evoluent.com/products/vm4r/" target="_blank" rel="noopener">Vertical Mouse</a> <i>(~90 €)</i>
     or
-    <a href="https://www.amazon.fr/seenda-Aluminium-Navigation-Multi-Touch-pr%C3%A9cision/dp/B0CS6Q9SYH/" target="_blank">Trackpad</a> <i>(~55~170 €)</i>,
+    <a href="https://www.amazon.fr/seenda-Aluminium-Navigation-Multi-Touch-pr%C3%A9cision/dp/B0CS6Q9SYH/" target="_blank" rel="noopener">Trackpad</a> <i>(~55~170 €)</i>,
     I recommend the vertical mouse.
   </p>
 
   <!-- Keyboard -->
   <p>
-    <a href="https://ergodox-ez.com/" target="_blank">ErgoDox EZ split keyboard</a> <i>(~325 € with the build below)</i>,
+    <a href="https://ergodox-ez.com/" target="_blank" rel="noopener">ErgoDox EZ split keyboard</a> <i>(~325 € with the build below)</i>,
     or build your own for under 30 € with some soldering:
-    <a href="https://www.youtube.com/watch?v=VS1WQ7kv4qA" target="_blank">DIY guide</a>
+    <a href="https://www.youtube.com/watch?v=VS1WQ7kv4qA" target="_blank" rel="noopener">DIY guide</a>
   </p>
   <img loading="lazy" src="Images/Setup/Keyboard.webp" alt="My keyboard setup" style="padding: 0.75em">
 
   <!-- Storage -->
   <p>
-    <a href="https://www.amazon.fr/s?k=ssd&i=electronics" target="_blank">External SSD</a> <i>(~40 €)</i> with an
-    <a href="https://fr.ugreen.com/products/ugreen-boitier-m-2-ssd-nvme-sata-en-usb-3-2-gen-2-10-gbps" target="_blank">NVMe M.2 enclosure</a> <i>(~35 €)</i>
+    <a href="https://www.amazon.fr/s?k=ssd&amp;i=electronics" target="_blank" rel="noopener">External SSD</a> <i>(~40 €)</i> with an
+    <a href="https://fr.ugreen.com/products/ugreen-boitier-m-2-ssd-nvme-sata-en-usb-3-2-gen-2-10-gbps" target="_blank" rel="noopener">NVMe M.2 enclosure</a> <i>(~35 €)</i>
   </p>
-  <h4 style="padding: 0"><strong><i>note: internal SSDs are better for large file transfers since Windows may disconnect USB drives mid-transfer</i></strong>.</h4>
+  <p class="section-subtitle" style="padding: 0"><strong><i>note: internal SSDs are better for large file transfers since Windows may disconnect USB drives mid-transfer</i></strong>.</p>
   <p>
-    or you could have a <a href="https://nas-eu.ugreen.com/products/ugreen-nasync-dh2300-nas-storage" target="_blank">NAS</a> <i>(~ 330 €)</i>
+    or you could have a <a href="https://nas-eu.ugreen.com/products/ugreen-nasync-dh2300-nas-storage" target="_blank" rel="noopener">NAS</a> <i>(~ 330 €)</i>
     <br>
     with Hard drive either:
-    <a href="https://www.seagate.com/products/nas-drives/ironwolf-hard-drive/" target="_blank">Seagate Ironwolf</a> <i>(~425 €)</i>
+    <a href="https://www.seagate.com/products/nas-drives/ironwolf-hard-drive/" target="_blank" rel="noopener">Seagate Ironwolf</a> <i>(~425 €)</i>
     or
-    <a href="https://www.westerndigital.com/products/internal-drives/wd-red-plus-sata-3-5-hdd?sku=WD120EFGX" target="_blank">WD Red Plus</a> <i>(~395 €)</i>
+    <a href="https://www.westerndigital.com/products/internal-drives/wd-red-plus-sata-3-5-hdd?sku=WD120EFGX" target="_blank" rel="noopener">WD Red Plus</a> <i>(~395 €)</i>
     <br>
     <i>(each of these are for 12TB; getting 2 plus the NAS would come up to ~1,120~1,180 €)</i>
   </p>
-  <h4>Expensive but it's like a cloud so it's definitely worth it if you're tired of paying for cloud services.</h4>
+  <p class="section-subtitle">Expensive but it's like a cloud so it's definitely worth it if you're tired of paying for cloud services.</p>
 
   <!-- Headphones -->
-  <p><a href="https://www.amazon.com/Marshall-Major-Bluetooth-Headphones-Brown/dp/B09CHFX22K/" target="_blank">Marshall Major IV Headphones</a> <i>(~77~150 €)</i></p>
+  <p><a href="https://www.amazon.com/Marshall-Major-Bluetooth-Headphones-Brown/dp/B09CHFX22K/" target="_blank" rel="noopener">Marshall Major IV Headphones</a> <i>(~77~150 €)</i></p>
 
   <!-- Furniture -->
   <p>Comfy office chair with lumbar support <i>(~170~450 €)</i></p>
@@ -396,18 +403,20 @@
 
   <!-- 3D Printers -->
   <p>
-    <a href="https://www.cnet.com/tech/computing/best-3d-printer/" target="_blank">3D Printers</a> <i>(~350~1,100 €)</i>,
-    I recommend <a href="https://www.prusa3d.com/" target="_blank">Prusa</a> and <a href="https://store.creality.com/" target="_blank">Creality</a>.
+    <a href="https://www.cnet.com/tech/computing/best-3d-printer/" target="_blank" rel="noopener">3D Printers</a> <i>(~350~1,100 €)</i>,
+    I recommend <a href="https://www.prusa3d.com/" target="_blank" rel="noopener">Prusa</a> and <a href="https://store.creality.com/" target="_blank" rel="noopener">Creality</a>.
   </p>
 </section>
+
+</main>
 
 <footer>
   <div style="padding-top: 1.5em; padding-bottom: 2.25em;">
     <a href="#" class="cta-button secondary">Top</a>
   </div>
-  <a target="_blank" href="https://linkedin.com/in/loris-moreau">LinkedIn</a>
-  <a target="_blank" href="https://github.com/Loris-Moreau">GitHub</a>
-  <a target="_blank" href="https://loris-moreau.itch.io">Itch.io</a>
+  <a target="_blank" rel="noopener" href="https://linkedin.com/in/loris-moreau">LinkedIn</a>
+  <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau">GitHub</a>
+  <a target="_blank" rel="noopener" href="https://loris-moreau.itch.io">Itch.io</a>
 </footer>
 
 </body>

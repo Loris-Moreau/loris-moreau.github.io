@@ -1,10 +1,14 @@
-# This file tells search engines and bots what they are allowed to see on your site.
-
-# This is the default rule, which allows search engines to crawl your site (recommended).
+# Search engines may crawl the whole site.
 User-agent: *
 Allow: /
+# Work in progress, hidden
+Disallow: /Blog/Obradex.html
+Disallow: /Blog/VFX-1.html
+Disallow: /Blog/VFX-2.html
+Disallow: /Blog/Blog-Template.html
+Disallow: /Blog/TimTamEngine.html
 
-# If you do not want AI bots to crawl your site, remove the # from the following lines:
+# AI crawlers and AI assistants are blocked on purpose. Keep this group.
 User-agent: AI2Bot
 User-agent: Ai2Bot-Dolma
 User-agent: Amazonbot
@@ -46,3 +50,5 @@ User-agent: VelenPublicWebCrawler
 User-agent: Webzio-Extended
 User-agent: YouBot
 Disallow: /
+
+Sitemap: https://loris-moreau.github.io/sitemap.xml

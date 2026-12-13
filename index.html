@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loris Moreau</title>
-    <link rel="icon" type="image/x-icon" href="Images/icon.webp">
+    <title>Loris Moreau | Gameplay &amp; 3C Programmer (C++, Unreal Engine 5)</title>
+    <link rel="icon" type="image/webp" href="Images/icon.webp">
     
     <link rel="stylesheet" href="Styles/style.css">
     <link rel="stylesheet" href="Styles/Video.css">
@@ -13,17 +13,21 @@
     
     <!-- SEO -->
     <meta name="author" content="Loris Moreau">
-    <meta name="description" content="Loris Moreau Portfolio, 3C, Gameplay & Graphics Programmer">
-    <meta name="keywords" content="Loris Moreau, Programmer, Gameplay, 3C, Graphics, C++, Unreal Engine, Portfolio, Game Dev, Coding Adventure">
+    <meta name="description" content="Portfolio of Loris Moreau, gameplay and 3C programmer: C++, Unreal Engine 5, Unity, custom engines, rendering and shaders.">
+    <link rel="canonical" href="https://loris-moreau.github.io/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Loris Moreau | Gameplay &amp; 3C Programmer (C++, Unreal Engine 5)">
+    <meta property="og:description" content="Portfolio of Loris Moreau, gameplay and 3C programmer: C++, Unreal Engine 5, Unity, custom engines, rendering and shaders.">
+    <meta property="og:url" content="https://loris-moreau.github.io/">
 </head>
 
 <body>
 <header>
     <!-- Navbar -->
-    <nav style="margin-top: 0">
+    <nav aria-label="Main" style="margin-top: 0">
         <ul>
-            <li><a href="https://loris-moreau.github.io/" class="nav-brand">Loris Moreau</a></li>
-            <li><a href="index.html">Main</a></li>
+            <li><a href="index.html" class="nav-brand">Loris Moreau</a></li>
+            <li><a href="index.html" aria-current="page">Main</a></li>
             <li><a href="Blog.html">Blog</a></li>
             <li><a href="Resources.html">Resources</a></li>
         </ul>
@@ -32,7 +36,7 @@
     <!-- Hero -->
     <div class="flex-container">
         <div class="text-container">
-            <h3 style="margin-top: -2.5em">Hoi, I'm <strong>Loris Moreau</strong>,</h3>
+            <h1 style="margin-top: -1.5em" class="hero-title">Hoi, I'm <strong>Loris Moreau</strong>,</h1>
             <p>
                  a <strong>Gameplay</strong> and <strong>3C</strong> programmer <!--and <strong>Graphics Programmer</strong>-->
                 with a Master's degree from ArtFx Montpellier.
@@ -42,15 +46,17 @@
             <!-- CTAs -->
             <p style="text-align:center; margin-top: 1em; margin-bottom: -2.5em;">
                 <a href="#showcase" class="cta-button secondary">Showcase</a>
-                <!--<a target="_blank" href="https://loris-moreau.itch.io" class="cta-button secondary">Itch.io</a>-->
+                <a href="Blog.html" class="cta-button secondary">Blog</a>
+                <!--<a target="_blank" rel="noopener" href="https://loris-moreau.itch.io" class="cta-button secondary">Itch.io</a>-->
                 <a href="#links" class="cta-button secondary">Links</a>
                 <a href="#faq" class="cta-button secondary">FAQ</a>
-                <a href="Loris_Moreau_CV.pdf" target="_blank" class="cta-button">Download CV</a>
+                <a href="Loris_Moreau_CV_Formatted.pdf" target="_blank" rel="noopener" class="cta-button">Download CV</a>
             </p>
         </div>
     </div>
 </header>
 
+<main>
 <!-- Demoreel -->
 <section>
     <h2>Latest Demoreel</h2>
@@ -59,7 +65,7 @@
                 class="video-iframe"
                 src="https://www.youtube.com/embed/-34ciye8sFY"
                 title="Loris Moreau, Demoreel"
-                frameborder="0"
+               
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen
                 loading="lazy"
@@ -70,36 +76,76 @@
 <!-- Projects -->
 <section id="showcase">
     <h2>Some of my projects:</h2>
+    <nav class="jump-links" aria-label="Projects">
+        <a class="chip" href="#proj-f-this-job">F*** This Job</a>
+        <a class="chip" href="#proj-obradex">Obradex Engine</a>
+        <a class="chip" href="#proj-3d-engine">3D Engine</a>
+        <a class="chip" href="#proj-raytracer">Raytracer</a>
+        <a class="chip" href="#proj-arcbound">ArcBound</a>
+        <a class="chip" href="#proj-ue-ai">UE5 AI</a>
+        <a class="chip" href="#proj-game-of-life">Game of Life</a>
+        <a class="chip" href="#proj-houdini">Houdini Tools</a>
+        <a class="chip" href="#proj-ue-vfx">UE VFX</a>
+        <a class="chip" href="#proj-unity-shaders">Unity Shaders</a>
+        <a class="chip" href="#proj-windows-adventure">Windows Adventure</a>
+        <a class="chip" href="#proj-ggj-2024">GGJ 2024</a>
+        <a class="chip" href="#proj-ggj-2026">GGJ 2026</a>
+    </nav>
     
     <!-- -----———————— Grey Wolf Engine ————————————— -->
     <!--<div class="flex-container">
         <div class="showcase-carousel" role="region" aria-label="Grey Wolf Engine screenshots">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/GreyWolfEditor-2.webp" alt="Grey Wolf Engine editor view 2"></div>
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/GreyWolfEditor-3.webp" alt="Grey Wolf Engine editor view 3"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>Grey Wolf Engine</h1>
+            <h3 class="project-title">Grey Wolf Engine</h3>
             <p style="color: var(--text-color-bright);">
                 A 3D game engine built from scratch in C++ with an integrated editor, targeting shooters, exploration games, management sims, and narrative titles.
             </p>
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Goals:</strong> Build a personal engine flexible enough for games like Doom, Outer Wilds, Factorio, and Mirrors Edge, while learning every layer of the engine pipeline.
             </p>
-            <a target="_blank" href="https://github.com/Loris-Moreau/Grey-Wolf" class="cta-button">GitHub Repository</a>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/Grey-Wolf" class="cta-button">GitHub Repository</a>
         </div>
     </div>-->
     
+    <!-- ————————————— F*** This Job ————————————— -->
+    <div class="flex-container featured" id="proj-f-this-job">
+        <div class="text-container">
+            <p class="kicker">Released on Steam &middot; Jury Prize</p>
+            <h3 class="project-title">F*** This Job</h3>
+            <div class="tag-row">
+                <span class="tag tag-tertiary">End-of-Master's game</span>
+                <span class="tag">14-person team</span>
+                <span class="tag">Unreal Engine 5 &middot; C++</span>
+                <span class="tag">Free on Steam</span>
+            </div>
+            <p style="color: var(--text-color-bright);">
+                Play as Jake, a janitor threatened to be replaced by AI machines, then subsequently fired.
+                Grab your super vacuum cleaner, use it to hoover and destroy everything in your path in this AI-infected company!
+                Shoot and kick everything that is in your path to show your capabilities as a great employee.
+            </p>
+            <p style="color: var(--text-color-bright);">
+                <strong class="underline">My role:</strong> 3C / gameplay programmer and producer. I worked on the player character, camera and controls,
+                and on production planning. An optimisation pass took the game from 20 to 60 FPS.
+                Published by ArtFX, September 2026.
+            </p>
+            <a target="_blank" rel="noopener" href="https://store.steampowered.com/app/4822520/Fuck_This_Job/" class="cta-button">Play on Steam</a>
+        </div>
+    </div>
+
     <!-- ————————————— Bit Engine ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-obradex">
         <div class="showcase-carousel" role="region" aria-label="Obradex Engine demos">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/BitEngine-3.webp" alt="Obradex Engine view 3"></div>
@@ -109,11 +155,11 @@
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/BitEngine-4.webp" alt="Obradex Engine view 4"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>Obradex Engine</h1>
+            <h3 class="project-title">Obradex Engine</h3>
             <p style="color: var(--text-color-bright);">
                 Obradex Engine is a small, self-contained C++ game engine built around the aesthetic of Return of the
                 Obra Dinn <i>(limited palette, heavy dithering)</i>.
@@ -123,40 +169,40 @@
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Goals:</strong> Learn about ImGui and make it look and feel like some of my favourite games
             </p>
-            <a target="_blank" href="https://github.com/Loris-Moreau/ObradexEngine" class="cta-button">GitHub Repository</a>
-            <a target="_blank" href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/DOCUMENTATION.md" class="cta-button secondary">Documentation</a>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ObradexEngine" class="cta-button">GitHub Repository</a>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ObradexEngine/blob/main/docs/DOCUMENTATION.md" class="cta-button secondary">Documentation</a>
         </div>
     </div>
     
     <!-- ————————————— 3D Engine ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-3d-engine">
         <div class="showcase-carousel" role="region" aria-label="3D Engine demos">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/3D-Engine.gif" alt="3D Engine demo"></div>
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Descent-Game.gif" alt="Descent-style game built on the engine"></div>
+                    <div class="carousel-slide"><video muted loop playsinline preload="none" poster="Images/Showcase/3D-Engine-poster.webp" src="Images/Showcase/3D-Engine-web.mp4" aria-label="3D Engine demo"></video></div>
+                    <div class="carousel-slide"><video muted loop playsinline preload="none" poster="Images/Showcase/Descent-Game-poster.webp" src="Images/Showcase/Descent-Game-web.mp4" aria-label="Descent-style game built on the engine"></video></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>3D Engine</h1>
+            <h3 class="project-title">3D Engine</h3>
             <p style="color: var(--text-color-bright);">
                 A 3D game engine built in roughly 2 months, then extended to ship a Descent-inspired game using the same codebase.
             </p>
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Goals:</strong> Learn about 3D engines, rendering pipeline, and core game systems.
             </p>
-            <a target="_blank" href="https://github.com/Loris-Moreau/3D-Engine-CPP" class="cta-button">GitHub Repository</a>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/3D-Engine-CPP" class="cta-button">GitHub Repository</a>
         </div>
     </div>
     
     <!-- ————————————— Raytracer to Compute Shaders ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-raytracer">
         <div class="showcase-carousel" role="region" aria-label="Raytracer renders">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/RayTracing/Final%20Render%20(B1).webp" alt="Final render, Book 1"></div>
@@ -167,32 +213,58 @@
                     <div class="carousel-slide"><img loading="lazy" src="Images/RayTracing/computeShaderRenderScene01.webp" alt="Compute shader scene 01"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>Raytracer, Compute Shaders</h1>
+            <h3 class="project-title">Raytracer, Compute Shaders</h3>
             <p style="color: var(--text-color-bright);">
                 Built a full path tracer following the <i>Ray Tracing in One Week</i> series, then pushed render times from <strong>5 hours down to seconds</strong> using Compute Shaders, SIMD, and multi-threading.
             </p>
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Goals:</strong> Understand rendering fundamentals, then systematically profile and optimize, covering parallel computing, SIMD intrinsics, and GPU compute pipelines.
             </p>
-            <a target="_blank" href="https://github.com/Loris-Moreau/RayTracing" class="cta-button">GitHub Repository</a>
-            <a href="Blog/Raytracing-10.html" class="cta-button secondary">Read the blog post</a>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/RayTracing" class="cta-button">GitHub Repository</a>
+            <a href="Blog/RayTracing-10.html" class="cta-button secondary">Read the blog post</a>
         </div>
     </div>
     
-    <!-- TODO: Add ArcBound Showcase -->
+    <!-- ————————————— ArcBound ————————————— -->
+    <div class="flex-container" id="proj-arcbound">
+        <div class="showcase-carousel" role="region" aria-label="ArcBound screenshots">
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <div class="carousel-viewport">
+                <div class="carousel-track">
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Arc_Combat_02.webp" alt="ArcBound debug view: difficulty manager overlay (Hard, x1.5), enemy combat states and attack ranges"></div>
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Arc_Combat_03.webp" alt="ArcBound debug view: difficulty manager overlay (Very Hard, x2.0) with enemies in combat targeting the player"></div>
+                </div>
+            </div>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <div class="carousel-dots" aria-hidden="false"></div>
+        </div>
+        <div class="text-container">
+            <h3 class="project-title">ArcBound</h3>
+            <p style="color: var(--text-color-bright);">
+                A third-person action prototype in <strong>Unreal Engine 5.6</strong> and C++, focused on movement, combat and AI.
+            </p>
+            <p style="color: var(--text-color-bright);">
+                A custom movement system with a <strong>grappling hook</strong> and <strong>wall-running</strong>; a full combat system with
+                light/heavy combos, <strong>dodge with i-frames</strong>, <strong>parry</strong> and stamina; and an AI built on behaviour trees
+                with a <strong>five-level dynamic difficulty manager</strong> (visible in the debug overlays above).
+            </p>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/ArcBound" class="cta-button">GitHub Repository</a>
+        </div>
+    </div>
+
     
     <!-- TODO: Add Warframe Prototype Showcase -->
     
     <!-- TODO: Add Horror Red Showcase -->
     
     <!-- ————————————— UE AI System ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-ue-ai">
         <div class="showcase-carousel" role="region" aria-label="UE AI System screenshots">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/UE-AI-4.webp" alt="AI patrol and detection"></div>
@@ -203,11 +275,11 @@
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/UE-AI-2.webp" alt="AI debug view"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>UE5 AI System</h1>
+            <h3 class="project-title">UE5 AI System</h3>
             <p style="color: var(--text-color-bright);">
                 A behaviour-tree driven NPC AI in Unreal Engine 5 with sight &amp; hearing detection, dynamic patrol routes, and adaptive difficulty.
             </p>
@@ -215,52 +287,52 @@
                 <strong class="underline">Goals:</strong> Make an AI that reacts believably to the player while staying fun to fight,
                 striking the right balance between challenge and fairness.
             </p>
-            <a target="_blank" href="https://github.com/Loris-Moreau/Enemy_AI" class="cta-button">GitHub Repository</a>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/Enemy_AI" class="cta-button">GitHub Repository</a>
         </div>
     </div>
     
     <!-- TODO: Add JohnCure Showcase -->
     
     <!-- ————————————— Conway's Game of Life ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-game-of-life">
         <div class="showcase-carousel" role="region" aria-label="Conway's Game of Life screenshots">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/GliderGun.webp" alt="Glider Gun still"></div>
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/GliderGun.gif" alt="Glider Gun animated"></div>
+                    <div class="carousel-slide"><video muted loop playsinline preload="none" poster="Images/Showcase/GliderGun-poster.webp" src="Images/Showcase/GliderGun-web.mp4" aria-label="Glider Gun animated"></video></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>Conway's Game of Life</h1>
+            <h3 class="project-title">Conway's Game of Life</h3>
             <p style="color: var(--text-color-bright);">
                 A C++ implementation using a sparse data structure for an infinite grid, built with GLFW, Glad, ImGui, and OpenGL.
             </p>
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Goals:</strong> Learn ImGui and OpenGL, and explore cellular automata, always fascinated that such simple rules can produce a Turing complete system.
             </p>
-            <a target="_blank" href="https://github.com/Loris-Moreau/Game-of-Life" class="cta-button">GitHub Repository</a>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/Game-of-Life" class="cta-button">GitHub Repository</a>
         </div>
     </div>
     
     <!-- ————————————— Houdini Tools ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-houdini">
         <div class="showcase-carousel" role="region" aria-label="Houdini Tools showcase">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Houdini-Showcase.gif" alt="Houdini procedural effects"></div>
+                    <div class="carousel-slide"><video muted loop playsinline preload="none" poster="Images/Showcase/Houdini-Showcase-poster.webp" src="Images/Showcase/Houdini-Showcase-web.mp4" aria-label="Houdini procedural effects"></video></div>
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Quartz%20Test%202.webp" alt="Houdini quartz simulation"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>Houdini Tools</h1>
+            <h3 class="project-title">Houdini Tools</h3>
             <p style="color: var(--text-color-bright);">
                 Procedural tools and simulations built in Houdini 19 &amp; 20, exploring VEX, SOPs, and DOPs to create game ready assets and effects.
             </p>
@@ -271,10 +343,10 @@
         </div>
     </div>
     
-    <!-- ————————————— UE VFX & Shaders ————————————— -->
-    <div class="flex-container">
+    <!-- ————————————— UE VFX &amp; Shaders ————————————— -->
+    <div class="flex-container" id="proj-ue-vfx">
         <div class="showcase-carousel" role="region" aria-label="UE5 VFX showcase">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/UE-VFX-1.webp" alt="UE5 VFX 1"></div>
@@ -285,11 +357,11 @@
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/UE-VFX-6.webp" alt="UE5 VFX 6"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>UE5 VFX &amp; Shaders</h1>
+            <h3 class="project-title">UE5 VFX &amp; Shaders</h3>
             <p style="color: var(--text-color-bright);">
                 Shaders, materials, and visual effects in Unreal Engine 5 using Niagara and custom HLSL, covering particle systems, post-process effects, and material functions.
             </p>
@@ -301,34 +373,34 @@
     </div>
     
     <!-- ————————————— Unity Shaders ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-unity-shaders">
         <div class="showcase-carousel" role="region" aria-label="Unity VFX showcase">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Unity-Adv-Shaders.gif" alt="Unity advanced shaders"></div>
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Unity-Shader.gif" alt="Unity shader demo"></div>
+                    <div class="carousel-slide"><video muted loop playsinline preload="none" poster="Images/Showcase/Unity-Adv-Shaders-poster.webp" src="Images/Showcase/Unity-Adv-Shaders-web.mp4" aria-label="Unity advanced shaders"></video></div>
+                    <div class="carousel-slide"><video muted loop playsinline preload="none" poster="Images/Showcase/Unity-Shader-poster.webp" src="Images/Showcase/Unity-Shader-web.mp4" aria-label="Unity shader demo"></video></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>Unity VFX &amp; Shaders</h1>
+            <h3 class="project-title">Unity VFX &amp; Shaders</h3>
             <p style="color: var(--text-color-bright);">
                 Shaders and visual effects in Unity testing the Shader Graph and custom HLSL pipeline.
             </p>
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Goals:</strong> Build reusable shaders and compare Unity's pipeline to Unreal's material system.
             </p>
-            <a target="_blank" href="https://github.com/Loris-Moreau/Advanced-Shaders" class="cta-button">GitHub Repository</a>
+            <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/Advanced-Shaders" class="cta-button">GitHub Repository</a>
         </div>
     </div>
     
     <!-- ————————————— Windows Adventure ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-windows-adventure">
         <div class="showcase-carousel" role="region" aria-label="Windows Adventure screenshots">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/WA1.webp" alt="Windows Adventure level 1"></div>
@@ -336,36 +408,36 @@
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/WA3.webp" alt="Windows Adventure level 3"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>Windows Adventure <i>(Godot)</i></h1>
+            <h3 class="project-title">Windows Adventure <i>(Godot)</i></h3>
             <p style="color: var(--text-color-bright);">
                 A platformer where OS windows appear along your path, some help, others just block the view. A quick prototype to experiment with Godot's window management API as a game mechanic.
             </p>
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Goals:</strong> Learn Godot and explore unconventional UI as a gameplay element.
             </p>
-            <a target="_blank" href="https://loris-moreau.itch.io/windows-adventure" class="cta-button">Play on Itch.io</a>
+            <a target="_blank" rel="noopener" href="https://loris-moreau.itch.io/windows-adventure" class="cta-button">Play on Itch.io</a>
         </div>
     </div>
     
     <!-- ————————————— GGJ 2024, Battle Boules Arena ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-ggj-2024">
         <div class="showcase-carousel" role="region" aria-label="Battle Boules Arena screenshots">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/BBA-1.webp" alt="Battle Boules Arena gameplay"></div>
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/BBALogo.webp" alt="Battle Boules Arena logo"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>GGJ24, Battle Boules Arena</h1>
+            <h3 class="project-title">GGJ24, Battle Boules Arena</h3>
             <p style="color: var(--text-color-bright);">
                 A 2 to 4 player arcade game made in 48 hours at the Global Game Jam 2024.<br>
                 Bump your balls together until only one player is left.
@@ -373,14 +445,14 @@
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Theme:</strong> <i>"Make Me Laugh"</i>, a local multiplayer party game in the spirit of Mario Party / Gang Beasts.
             </p>
-            <a target="_blank" href="https://globalgamejam.org/games/2024/battle-boule-arena-4-0" class="cta-button">View on GGJ</a>
+            <a target="_blank" rel="noopener" href="https://globalgamejam.org/games/2024/battle-boule-arena-4-0" class="cta-button">View on GGJ</a>
         </div>
     </div>
     
     <!-- ————————————— GGJ 2026, Sharkour ————————————— -->
-    <div class="flex-container">
+    <div class="flex-container" id="proj-ggj-2026">
         <div class="showcase-carousel" role="region" aria-label="Sharkour screenshots">
-            <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Sharkour-4.webp" alt="Sharkour gameplay 4"></div>
@@ -389,23 +461,43 @@
                     <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/Sharkour-3.webp" alt="Sharkour gameplay 3"></div>
                 </div>
             </div>
-            <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
             <div class="carousel-dots" aria-hidden="false"></div>
         </div>
         <div class="text-container">
-            <h1>GGJ26, Sharkour</h1>
+            <h3 class="project-title">GGJ26, Sharkour</h3>
             <p style="color: var(--text-color-bright);">
                 Single-player traversal game: run from a floating shark and avoid the digital sea. Platforms appear and disappear depending on which mask you equip.
             </p>
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">Theme:</strong> <i>"Mask"</i>, the mask you wear reveals or hides different platforms, making traversal a puzzle of perspective.
             </p>
-            <a target="_blank" href="https://globalgamejam.org/games/2026/sharkour-3" class="cta-button">View on GGJ</a>
+            <a target="_blank" rel="noopener" href="https://globalgamejam.org/games/2026/sharkour-3" class="cta-button">View on GGJ</a>
         </div>
     </div>
     
     <p style="padding: 1em"></p>
-    <a target="_blank" href="https://loris-moreau.itch.io" class="cta-button secondary">More on Itch.io</a>
+    <a target="_blank" rel="noopener" href="https://loris-moreau.itch.io" class="cta-button secondary">More on Itch.io</a>
+</section>
+
+<!-- Latest posts -->
+<section id="latest">
+    <h2>Latest on the blog</h2>
+    <div class="blog-entries">
+        <a class="card" href="Blog/Obradex-1-Architecture.html">
+            <span class="card-title">Obradex Engine, a 3-part series</span>
+            <span class="card-desc">Architecture, the 320 &times; 180 dithered renderer, and the bugs that cost me the most time.</span>
+        </a>
+        <a class="card" href="Blog/Anneal.html">
+            <span class="card-title">Anneal: understanding-first learning</span>
+            <span class="card-desc">Typed recall, FSRS scheduling and a grader that is measured, not trusted.</span>
+        </a>
+        <a class="card" href="Blog/3DGameEngine.html">
+            <span class="card-title">A small 3D engine in DirectX 11</span>
+            <span class="card-desc">Layers, a resource cache, a camera that is an inverse matrix and a Phong shader.</span>
+        </a>
+    </div>
+    <p style="text-align:center"><a href="Blog.html" class="cta-button secondary">All blog posts</a></p>
 </section>
 
 <!-- FAQ -->
@@ -437,7 +529,7 @@
 
         <p class="skill-label">Spoken Languages:</p>
         <div class="skills-row">
-            <span class="tag tag-tertiary">Francais <i>(C2)</i></span>
+            <span class="tag tag-tertiary">Français <i>(C2)</i></span>
             <span class="tag tag-tertiary">English <i>(C2)</i></span>
             <!--<span class="tag">Japanese <i>(A1)</i></span>-->
         </div>
@@ -466,7 +558,7 @@
         <p class="skill-label">Playing these Games:</p>
         <div class="skills-row">
             <span class="tag">Deus Ex: Human Revolution</span>
-            <span class="tag">Asseto Corsa Competizione</span>
+            <span class="tag">Assetto Corsa Competizione</span>
             <span class="tag">Pragmata</span>
             <span class="tag">Metal Gear Phantom Pain</span>
             <span class="tag">Factorio</span>
@@ -513,25 +605,27 @@
     
     <details>
         <summary>How can I contact you?</summary>
-        <p>Reach me on <a target="_blank" href="https://linkedin.com/in/loris-moreau">LinkedIn</a>,
-            or download my <a href="Loris_Moreau_CV.pdf" target="_blank">CV</a> for direct contact details.</p>
+        <p>Reach me on <a target="_blank" rel="noopener" href="https://linkedin.com/in/loris-moreau">LinkedIn</a>,
+            or download my <a href="Loris_Moreau_CV_Formatted.pdf" target="_blank" rel="noopener">CV</a> for direct contact details.</p>
     </details>
     
     <details>
         <summary>Todo list</summary>
-        <p>See my plans and what I've already done <a target="_blank" href="https://github.com/Loris-Moreau/TODO">here</a>.</p>
+        <p>See my plans and what I've already done <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau/TODO">here</a>.</p>
     </details>
 </section>
+
+</main>
 
 <!--Footer -->
 <footer id="links">
     <div style="padding-top: 1.5em; padding-bottom: 2.25em;">
         <a href="#" class="cta-button secondary">Top</a>
     </div>
-    <a target="_blank" href="https://linkedin.com/in/loris-moreau">LinkedIn</a>
-    <a target="_blank" href="https://github.com/Loris-Moreau">GitHub</a>
-    <a target="_blank" href="https://loris-moreau.itch.io">Itch.io</a>
-    <a href="Loris_Moreau_CV.pdf" target="_blank">Download CV</a>
+    <a target="_blank" rel="noopener" href="https://linkedin.com/in/loris-moreau">LinkedIn</a>
+    <a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau">GitHub</a>
+    <a target="_blank" rel="noopener" href="https://loris-moreau.itch.io">Itch.io</a>
+    <a href="Loris_Moreau_CV_Formatted.pdf" target="_blank" rel="noopener">Download CV</a>
 </footer>
 
 </body>
