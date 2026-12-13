@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- YouTube embeds fail with error 153 when no Referer is sent -->
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Loris Moreau | Gameplay &amp; 3C Programmer (C++, Unreal Engine 5)</title>
     <link rel="icon" type="image/webp" href="Images/icon.webp">
     
@@ -78,7 +80,7 @@
 <!-- Projects -->
 <section id="showcase">
     <h2>Some of my projects:</h2>
-    <!-- 
+    <!--
     <nav class="jump-links" aria-label="Projects">
         <a class="chip" href="#proj-f-this-job">F*** This Job</a>
         <a class="chip" href="#proj-obradex">Obradex Engine</a>
@@ -93,9 +95,8 @@
         <a class="chip" href="#proj-windows-adventure">Windows Adventure</a>
         <a class="chip" href="#proj-ggj-2024">GGJ 2024</a>
         <a class="chip" href="#proj-ggj-2026">GGJ 2026</a>
-    </nav> 
+    </nav>
     -->
-    
     <!-- -----———————— Grey Wolf Engine ————————————— -->
     <!--<div class="flex-container">
         <div class="showcase-carousel" role="region" aria-label="Grey Wolf Engine screenshots">
@@ -127,9 +128,11 @@
             <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
             <div class="carousel-viewport">
                 <div class="carousel-track">
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_1.webp" alt="F*** This Job screenshot 1"></div>
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_2.webp" alt="F*** This Job screenshot 2"></div>
-                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_3.webp" alt="F*** This Job screenshot 3"></div>
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_1.webp" alt="Brightly coloured office area in F*** This Job"></div>
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_2.webp" alt="Open-plan office floor with machines in F*** This Job"></div>
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_3.webp" alt="A machine-filled corner of the office in F*** This Job"></div>
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_4.webp" alt="Red-lit room with railings in F*** This Job"></div>
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_5.webp" alt="Dark open office with rows of desks in F*** This Job"></div>
                 </div>
             </div>
             <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
