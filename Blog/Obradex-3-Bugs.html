@@ -51,7 +51,7 @@
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">1. The keyboard did nothing, the mouse worked</h2>
 
-        <p><code>glfwPollEvents()</code> was called at the end of the loop, after <code>Input::Update()</code> had already read <code>glfwGetKey()</code>. Key state only enters GLFW after polling, so every read returned last frame's value. The mouse worked because with a disabled cursor on Windows, <code>glfwGetCursorPos()</code> reads accumulated raw input directly. The fix was moving the poll to the top of the loop (see the loop in part 1).</p>
+        <p><code>glfwPollEvents()</code> was called at the end of the loop, after <code>Input::Update()</code> had already read <code>glfwGetKey()</code>. Key state only enters GLFW after polling, so every read returned last frame's value. The mouse still worked, which sent me looking in the wrong place at first. The fix was moving the poll to the top of the loop (see the loop in part 1).</p>
         <p><strong class="quote">Lesson: when one input device works and another does not, look at the order of calls before the code of the broken one.</strong></p>
 
     </section>
@@ -177,7 +177,7 @@ return R * T;</code></pre>
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Still open</h2>
 
-        <p>Standing up from a crouch has no headroom check: the capsule shrinks correctly to 0.85 m, but releasing Ctrl does not sweep upward first, so you can stand inside a low ceiling. It needs an upward sweep before the transition back to <code>Standing</code>. The inventory UI also needs an alignment pass.</p>
+        <p>Standing up from a crouch has no headroom check: the collision box shrinks correctly, but releasing Ctrl does not check for a ceiling first, so you can stand inside a low ceiling. It needs an upward sweep before the transition back to <code>Standing</code>. The inventory UI also needs an alignment pass.</p>
         <p>Previous: <a href="Obradex-2-Rendering.html">rendering</a>. Start of the series: <a href="Obradex-1-Architecture.html">architecture</a>. Next: <a href="3DGameEngine.html">a smaller engine, in DirectX 11</a>.</p>
 
     </section>
