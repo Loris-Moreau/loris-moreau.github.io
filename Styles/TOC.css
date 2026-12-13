@@ -28,7 +28,7 @@
 
 .toc-grid a:hover {
     background: var(--primary-color);
-    color: mintcream;
+    color: var(--bg-color);
     text-decoration: none;
     border-color: transparent;
 }
@@ -100,7 +100,7 @@
 /* Highlighted when that section is in view */
 #toc-sidebar a.active {
     background: var(--primary-color);
-    color: mintcream;
+    color: var(--bg-color);
     font-weight: 600;
 }
 
@@ -116,7 +116,8 @@
    Responsive — narrow screens
    Hide sidebar, show the top grid TOC (Resources only)
 ===================================================== */
-@media (max-width: 1550px) {
+/* The sidebar (13em + 1rem) must not overlap the 75em content column: needs ~1680px */
+@media (max-width: 1680px) {
     #toc-sidebar { display: none; }
     #toc         { display: block; }
 }

@@ -11,13 +11,12 @@
 
   --color-section-1:    rgb(57, 62, 70);
   --color-section-2:    rgb(57, 62, 70);
-  --color-section-3:    var(--color-section-2);
 
   --underline-color:     red;
   --underline-thickness: 0.1em;
 
   --navbar-height: 3rem;
-  --font-family:   Arial, Open-Dyslexic, Verdana, Helvetica;
+  --font-family:   Arial, Open-Dyslexic, Verdana, Helvetica, sans-serif;
 }
 
 /* Global reset */
@@ -28,7 +27,7 @@
 }
 
 html {
-  font-family: var(--font-family), monospace;
+  font-family: var(--font-family);
   color: var(--text-color);
 }
 
@@ -77,9 +76,9 @@ nav a:hover {
   text-decoration-color: var(--underline-color);
 }
 
-/* Orange brand name in the nav (first <li> link) */
+/* Orange brand name in the nav (first <li> link). Lighter orange: 4.6:1 on the section grey */
 .nav-brand {
-  color: var(--primary-color) !important;
+  color: rgb(255, 138, 66) !important;
   text-decoration: none !important;
 }
 .nav-brand:hover {
@@ -105,10 +104,6 @@ section {
 section p {
   margin-top: 1em;
   font-size: 1.25rem;
-}
-
-section:nth-child(3) {
-  background-color: var(--color-section-3);
 }
 
 /* Side-by-side flexible row - used for carousel + text pairs */
@@ -140,8 +135,22 @@ img{
 h1 { 
   font-size: 2.5rem; 
 }
+/* Same look as before: hero line is small, project titles are large */
+.hero-title {
+  font-size: 1.17em;
+  margin: -2.5em 0 1em;
+}
+.project-title {
+  font-size: 2.5rem;
+  margin-block: 0.67em;
+}
 h2 { 
   font-size: 2rem;   
+}
+/* Page title of a blog post: h1 for the document outline, h2 look */
+.post-title {
+  font-size: 2rem;
+  margin-block: 0.83em;
 }
 
 .text-container p {
@@ -162,7 +171,7 @@ h2 {
 .cta-button {
   display: inline-block;
   text-decoration: none;
-  color: mintcream;
+  color: var(--bg-color); /* 5.98:1 on orange, 5.24:1 on teal (mintcream was 2.89:1 / 3.30:1) */
   background-color: var(--primary-color);
   padding: 0.75em 1.25em;
   border-radius: 0.5em;
@@ -226,14 +235,14 @@ h2 {
 /* Orange variant (primary languages) */
 .tag-primary {
   background-color: var(--primary-color);
-  color: mintcream;
+  color: var(--bg-color);
   border-color: transparent;
 }
 
 /* Teal variant (engines & tools) */
 .tag-secondary {
   background-color: var(--secondary-color);
-  color: mintcream;
+  color: var(--bg-color);
   border-color: transparent;
 }
 
@@ -277,19 +286,126 @@ a .card,
 .card:active {
   transform: scale(0.95);
 }
-
-/* Blog entries list (stacked, centred) */
-.blog-entries {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  margin: 0.5em 0 1.5em;
+/* Placeholder card: not a link */
+.card.coming-soon {
+  cursor: default;
+  border-style: dashed;
+  color: var(--text-color);
+}
+.card.coming-soon:hover,
+.card.coming-soon:active {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Blog entry cards: wider than the generic .card default */
+/* Blog entries list (stacked, centred) */
+
+.blog-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+  gap: 0.8em;
+  width: min(62em, 100%);
+  box-sizing: border-box;
+  margin: 0.5em auto 2.5em;
+  padding: 0 1em;
+}
+.blog-entries > h2,
+.blog-entries > h3 {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+/* Blog entry cards: title + one-line description */
 .blog-entries .card {
-  width: min(32em, 90%);
+  width: auto;
+  height: auto;
+  min-height: 6.5em;
+  margin: 0;
+  padding: 0.9em 1.1em;
+  flex-direction: column;
+  gap: 0.35em;
+}
+.card-title {
+  font-weight: 700;
+  color: var(--text-color-bright);
+}
+.card-desc {
+  font-weight: 400;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--text-color);
+}
+
+/* Row of chips that jump to a section of the page */
+.jump-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em;
+  max-width: 62em;
+  margin: 0 auto 1.5em;
+  padding: 0 1em;
+}
+.chip {
+  display: inline-block;
+  padding: 0.35em 0.95em;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: var(--bg-color-2);
+  color: var(--text-color-bright);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.chip:hover {
+  border-color: var(--primary-color);
+  text-decoration: none;
+}
+
+/* Featured project without media (F*** This Job) */
+.featured .text-container {
+  max-width: 46em;
+  margin: 0 auto;
+  padding: 1.5em 1.5em;
+  border: 1px solid rgba(255, 101, 0, 0.45);
+  border-radius: 1em;
+  background-color: var(--bg-color-2);
+}
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  color: rgb(255, 138, 66);
+  font-weight: 700;
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em;
+  margin: 0.8em 0 1em;
+}
+
+/* Current page in the navigation bar */
+nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--primary-color);
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.35em;
+}
+
+
+/* Lists inside blog post sections: left-aligned with bullets/numbers visible
+   (the global reset removes list padding and sections are centred) */
+.post section ul,
+.post section ol {
+  text-align: left;
+  padding-left: 2em;
+  margin: 1em auto 0;
+  max-width: 60em;
+  font-size: 1.25rem;
+  color: var(--text-color);
+}
+.post section li {
+  margin-bottom: 0.4em;
 }
 
 /* Blog post page wrapper */
@@ -311,29 +427,6 @@ a .card,
   padding: 0.25em 2em;
 }
 
-/* Grid gallery */
-.grid-container {
-  margin-top: 3em;
-  margin-bottom: 3em;
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: 1fr 1fr;
-  grid-template-areas:
-    "img-1 img-1 img-2 img-3"
-    "img-1 img-1 img-4 img-5";
-  gap: 1em;
-}
-.grid-container img {
-  height: 100%;
-  width: 100%;
-  border-radius: 0.5em;
-  transition: 100ms ease;
-}
-.grid-container img:hover {
-  scale: 1.05;
-}
-
 /* FAQ - <details> / <summary> */
 details {
   margin-top: 1em;
@@ -341,11 +434,8 @@ details {
   border-radius: 0.8em;
   cursor: pointer;
 }
-details:hover { 
-  scale: 1.03; 
-}
-details[open]  { 
-  scale: 1.0;  
+details:hover {
+  background-color: var(--color-section-1);
 }
 
 details summary {
@@ -413,11 +503,6 @@ a:hover {
     width: 99%;
   }
   
-  .grid-container {
-    display: flex;
-    flex-direction: column;
-  }
-  
   .text-container p { 
     font-size: 1rem; 
   }
@@ -426,7 +511,7 @@ a:hover {
   }
   
   .blog-entries .card { 
-    width: 90%; 
+    width: auto; 
   }
 }
 
@@ -447,6 +532,7 @@ a:hover {
 /* Track holds slides in a horizontal row; transform slides them */
 .carousel-track {
   display: flex;
+  touch-action: pan-y; /* vertical swipes scroll the page, horizontal ones are handled by Carousel.js */
   transition: transform 520ms cubic-bezier(.2, .9, .2, 1);
   will-change: transform;
 }
@@ -460,7 +546,8 @@ a:hover {
   justify-content: center;
 }
 
-.carousel-slide img {
+.carousel-slide img,
+.carousel-slide video {
   width: 100%;
   height: 100%;
   max-height: 420px; /* prevents very tall images from blowing up layout */
@@ -530,7 +617,8 @@ a:hover {
     flex-basis: 100%;
     max-width: 100%;
   }
-  .carousel-slide img { 
+  .carousel-slide img,
+  .carousel-slide video { 
     max-height: none; 
   }
 }
@@ -545,3 +633,45 @@ a:hover {
     gap: 0.375em; 
   }
 }
+
+/* Keyboard focus: visible on every interactive element */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--text-color);
+  outline-offset: 3px;
+}
+
+/* Respect the OS "reduce motion" setting */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .cta-button:hover, .cta-button:active,
+  .card:hover, .card:active {
+    transform: none;
+  }
+}
+
+/* Equation shown on its own line (was an empty-looking <h3> wrapping MathML) */
+.math-block {
+  font-size: 1.17em;
+  font-weight: 700;
+  padding-top: 0.75em;
+  text-align: center;
+}
+
+/* Subtitle under a Resources section title (was an <h4>, which skipped a heading level) */
+.section-subtitle {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+#showcase > .jump-links { margin-top: 1.25em; }
+#latest .blog-entries { margin-top: 1.25em; }
