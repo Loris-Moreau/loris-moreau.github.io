@@ -19,6 +19,7 @@
     <meta property="og:title" content="Loris Moreau | Gameplay &amp; 3C Programmer (C++, Unreal Engine 5)">
     <meta property="og:description" content="Portfolio of Loris Moreau, gameplay and 3C programmer: C++, Unreal Engine 5, Unity, custom engines, rendering and shaders.">
     <meta property="og:url" content="https://loris-moreau.github.io/">
+    <meta name="twitter:card" content="summary">
 </head>
 
 <body>
@@ -36,7 +37,7 @@
     <!-- Hero -->
     <div class="flex-container">
         <div class="text-container">
-            <h1 style="margin-top: -1.5em" class="hero-title">Hoi, I'm <strong>Loris Moreau</strong>,</h1>
+            <h1 class="hero-title">Hoi, I'm <strong>Loris Moreau</strong>,</h1>
             <p>
                  a <strong>Gameplay</strong> and <strong>3C</strong> programmer <!--and <strong>Graphics Programmer</strong>-->
                 with a Master's degree from ArtFx Montpellier.
@@ -69,6 +70,7 @@
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen
                 loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
         ></iframe>
     </div>
 </section>
@@ -118,16 +120,22 @@
     </div>-->
     
     <!-- ————————————— F*** This Job ————————————— -->
-    <div class="flex-container featured" id="proj-f-this-job">
+    <div class="flex-container" id="proj-f-this-job">
+        <div class="showcase-carousel" role="region" aria-label="F*** This Job screenshots">
+            <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <div class="carousel-viewport">
+                <div class="carousel-track">
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_1.webp" alt="F*** This Job screenshot 1"></div>
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_2.webp" alt="F*** This Job screenshot 2"></div>
+                    <div class="carousel-slide"><img loading="lazy" src="Images/Showcase/FTJ_Showcase_3.webp" alt="F*** This Job screenshot 3"></div>
+                </div>
+            </div>
+            <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
+            <div class="carousel-dots" aria-hidden="false"></div>
+        </div>
         <div class="text-container">
             <p class="kicker">Released on Steam &middot; Jury Prize</p>
             <h3 class="project-title">F*** This Job</h3>
-            <div class="tag-row">
-                <span class="tag tag-tertiary">End-of-Master's game</span>
-                <span class="tag">14-person team</span>
-                <span class="tag">Unreal Engine 5 &middot; C++</span>
-                <span class="tag">Free on Steam</span>
-            </div>
             <p style="color: var(--text-color-bright);">
                 Play as Jake, a janitor threatened to be replaced by AI machines, then subsequently fired.
                 Grab your super vacuum cleaner, use it to hoover and destroy everything in your path in this AI-infected company!
@@ -136,7 +144,7 @@
             <p style="color: var(--text-color-bright);">
                 <strong class="underline">My role:</strong> 3C / gameplay programmer and producer. I worked on the player character, camera and controls,
                 and on production planning. An optimisation pass took the game from 20 to 60 FPS.
-                Published by ArtFX, September 2026.
+                End-of-Master's project by a team of 14, built in Unreal Engine 5 and C++, published by ArtFX in September 2026.
             </p>
             <a target="_blank" rel="noopener" href="https://store.steampowered.com/app/4822520/Fuck_This_Job/" class="cta-button">Play on Steam</a>
         </div>
@@ -485,16 +493,13 @@
     <h2>Latest on the blog</h2>
     <div class="blog-entries">
         <a class="card" href="Blog/Obradex-1-Architecture.html">
-            <span class="card-title">Obradex Engine, a 3-part series</span>
-            <span class="card-desc">Architecture, the 320 &times; 180 dithered renderer, and the bugs that cost me the most time.</span>
+            <p>Obradex Engine, a 3-part series</p>
         </a>
         <a class="card" href="Blog/Anneal.html">
-            <span class="card-title">Anneal: understanding-first learning</span>
-            <span class="card-desc">Typed recall, FSRS scheduling and a grader that is measured, not trusted.</span>
+            <p>Anneal: understanding-first learning</p>
         </a>
         <a class="card" href="Blog/3DGameEngine.html">
-            <span class="card-title">A small 3D engine in DirectX 11</span>
-            <span class="card-desc">Layers, a resource cache, a camera that is an inverse matrix and a Phong shader.</span>
+            <p>A small 3D engine in DirectX 11</p>
         </a>
     </div>
     <p style="text-align:center"><a href="Blog.html" class="cta-button secondary">All blog posts</a></p>
