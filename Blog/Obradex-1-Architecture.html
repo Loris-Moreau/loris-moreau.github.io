@@ -56,7 +56,7 @@
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Ownership: one singleton, everything else is RAII</h2>
 
-        <p><code>Engine::Get()</code> is the only singleton. It owns the subsystems through <code>unique_ptr</code> members, so shutdown is automatic: members are destroyed in reverse declaration order. The declaration order in <code>Engine.h</code> is therefore the destruction order, which is why adding a subsystem means thinking about where its line goes.</p>
+        <p><code>Engine::Get()</code> is the only singleton. It owns the subsystems through <code>unique_ptr</code> members, so shutdown is automatic: members are destroyed in reverse declaration order. That order is set by the member list in <code>Engine.h</code>, which is not the same as the order they are created in <code>Init()</code>, so adding a subsystem means thinking about both.</p>
 
         <div class="snippet">
             <div class="Swindow">
@@ -71,12 +71,13 @@
         ├── World           (scene entities, mesh cache)
         ├── Player          (movement, camera)
         ├── InventorySystem (item storage, overlay UI)
+        ├── AudioSystem     (miniaudio)
         └── EditorUI        (Dear ImGui context)</code></pre>
                 </div>
             </div>
         </div>
 
-        <p>The engine also runs a small state machine: <code>Uninitialized → MainMenu → Running ⇄ Paused</code>, with <code>GameOver</code> and <code>LevelComplete</code> both returning to <code>MainMenu</code>. Escape has a priority order: close an open container, else close the inventory, else toggle pause. Opening the inventory also pauses the simulation.</p>
+        <p>The engine also runs a small state machine: <code>Uninitialized → MainMenu → Running ⇄ Paused</code>, with <code>GameOver</code> (Retry or Main Menu) and <code>LevelComplete</code> (Main Menu) as the end states. Escape has a priority order: close an open container, else close the inventory, else toggle pause. Opening the inventory also pauses the simulation.</p>
 
     </section>
 
@@ -166,14 +167,14 @@ world.DestroyEntity(e);   // marks inactive; safe during iteration</code></pre>
             </div>
         </div>
 
-        <p>The trade-off is a hard budget: past 1024 components of one type, the pointer guarantee is gone. The limit is written down in <code>World.h</code> and in the docs rather than hidden.</p>
+        <p>The trade-off is a hard budget: past 1024 components of one type, the pointer guarantee is gone.</p>
 
     </section>
 
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Levels are plain text, the editor is Dear ImGui</h2>
 
-        <p>Levels are <code>.lvl</code> text files: one <code>ENTITY ... END</code> block per object with a <code>TYPE</code> and a handful of keywords. The F1 overlay has Perf, Renderer, Player, World and Level Editor tabs, so I can tune post-processing, movement stats and placement live, then save the result. The repository ships a demo room, <code>Levels/alpha_demo.lvl</code>, which <code>Engine::StartGame</code> loads.</p>
+        <p>Levels are <code>.lvl</code> text files: one <code>ENTITY ... END</code> block per object with a <code>TYPE</code> and a handful of keywords. The F1 overlay has Perf, Renderer, Player, World, Audio and Level Editor tabs, so I can tune post-processing, movement stats and placement live, then save the result. The repository ships a demo room, <code>Levels/alpha_demo.lvl</code>, which <code>Engine::StartGame</code> loads.</p>
 
         <div class="snippet">
             <div class="Swindow">
