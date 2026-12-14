@@ -639,3 +639,25 @@ summary:focus-visible,
 
 #showcase > .jump-links { margin-top: 1.25em; }
 #latest .blog-entries { margin-top: 1.25em; }
+
+/* F*** This Job: poster and "Play on Steam" side by side, button centred on the poster */
+.poster-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5em;
+  margin-top: 1.25em;
+}
+.poster-link {
+  display: block;
+  cursor: zoom-in;
+}
+.poster-link img {
+  width: 7em;
+  padding-top: 0;
+  border-radius: 0.4em;
+}
+.poster-row .cta-button {
+  margin: 0;
+}
