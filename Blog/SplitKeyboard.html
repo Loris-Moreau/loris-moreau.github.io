@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Split Keyboard - a DIY wireless build explained</title>
+    <link rel="icon" type="image/webp" href="../Images/icon.webp">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Loris Moreau">
+    <meta name="description" content="How a DIY wireless split keyboard works, based on a budget hand-wired Corne build with ZMK firmware: matrix, diodes, controllers and keymaps.">
+    <link rel="canonical" href="https://loris-moreau.github.io/Blog/SplitKeyboard.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Split Keyboard - a DIY wireless build explained">
+    <meta property="og:description" content="How a DIY wireless split keyboard works, based on a budget hand-wired Corne build with ZMK firmware: matrix, diodes, controllers and keymaps.">
+    <meta property="og:url" content="https://loris-moreau.github.io/Blog/SplitKeyboard.html">
+
+    <link rel="stylesheet" href="../Styles/style.css">
+    <link rel="stylesheet" href="../Styles/Code-Quote.css">
+</head>
+
+<body>
+<main id="BlogPost" class="post">
+    <header>
+        <nav style="margin: 0 auto 2em auto;">
+            <ul>
+                <li><a href="../Blog.html">Back</a></li>
+                <li><a href="../index.html">Main</a></li>
+                <li><a href="../Blog.html">Blog</a></li>
+                <li><a href="../Resources.html">Resources</a></li>
+            </ul>
+        </nav>
+
+        <div class="flex-container">
+            <div class="text-container">
+                <h1 style="padding-top: 0">Split Keyboard</h1>
+                <p>Two halves, 42 keys, no custom PCB: how a hand-wired wireless split keyboard works, from the switch matrix to the ZMK keymap.</p>
+                <p>
+                <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=VS1WQ7kv4qA" class="cta-button">Source video</a>
+                <a target="_blank" rel="noopener" href="https://www.instructables.com/Budget-DIY-Wireless-Split-Keyboard-With-ZMK/" class="cta-button secondary">Instructables guide</a>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: dodgerblue">Why split a keyboard</h2>
+
+        <p>A standard keyboard puts both hands side by side in one fixed block, which twists the wrists and forearms inwards. A split keyboard is two separate halves, so each one can sit in front of the matching shoulder and be angled as you like. That is the whole pitch: it is about posture and comfort, not speed.</p>
+        <p>This post is inspired by the video <a href="https://www.youtube.com/watch?v=VS1WQ7kv4qA" target="_blank" rel="noopener">Budget DIY Wireless Split Keyboard With ZMK</a>, so the first half follows that build and the second half explains how the parts work, so you can judge or plan a build of your own.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">The build that inspired this</h2>
+
+        <p>The video is by daniely101 and has a written guide on <a href="https://www.instructables.com/Budget-DIY-Wireless-Split-Keyboard-With-ZMK/" target="_blank" rel="noopener">Instructables</a>. It is his own version of the <strong>Corne</strong> (also called "Helidox"), a very popular split layout: 42 keys in total, which is 3 rows by 6 columns plus 3 thumb keys on each side. The points that make it interesting:</p>
+        <ul>
+            <li><strong>Fully hand-wired, with no custom PCB.</strong> Every switch is wired to the controller by hand.</li>
+            <li><strong>Low-profile and wireless</strong>, running <strong>ZMK</strong> firmware.</li>
+            <li><strong>Two Pro Micro-style nRF52840 boards</strong> as controllers, one per half. The Instructables supply list puts the pair at $6.82.</li>
+            <li><strong>Cheap.</strong> The aim was to show that you do not need to spend over $100; <a href="https://hackaday.com/2025/06/18/split-keyboard-uses-no-pcb" target="_blank" rel="noopener">Hackaday</a> summarises the finished wireless board as costing about $25.</li>
+        </ul>
+        <p>The firmware comes as one file per half, named after the board and the side (for example a <code>corne_left-nice_nano_v2-zmk.uf2</code> and a matching right-hand file), and you flash each half separately.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">How a keyboard talks to a controller: the matrix</h2>
+
+        <p>A 42-key board does not need 42 wires. Switches are arranged in a <strong>matrix</strong> of rows and columns: each switch connects one row wire to one column wire when pressed. The controller drives one column at a time and reads all the rows, then moves to the next column. Doing that thousands of times a second scans the whole keyboard with only a handful of pins.</p>
+        <p>Each switch also gets a <strong>diode</strong>, so current can only flow one way. Without diodes, pressing three keys in an L shape can make a fourth key look pressed (ghosting). On a hand-wired board you solder that diode to every switch yourself, which is the bulk of the work.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Matrix scan (illustration of the idea, not ZMK&#x27;s code)</p></div>
+                <div class="Sconsole">
+<pre><code>for each column c:
+    set column c active (drive it low)
+    for each row r:
+        pressed[r][c] = (read row r is low)
+    set column c inactive</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>For a split board, each half scans its own matrix. The halves then have to agree on what is pressed, which is the firmware's job.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Firmware: ZMK</h2>
+
+        <p>QMK is the firmware most wired keyboards use. <strong>ZMK</strong> is the one built for battery-powered, wireless boards, which is why a Bluetooth split build like this one uses it. In a ZMK split, one half acts as the <em>central</em>, the one the computer connects to, and the other half connects to it over Bluetooth Low Energy, so you only pair a single device.</p>
+        <p>The keymap is a text file. Each layer is a list of <em>bindings</em>, one per key, in matrix order:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>A ZMK keymap layer (minimal example)</p></div>
+                <div class="Sconsole">
+<pre><code>/ {
+    keymap {
+        compatible = &quot;zmk,keymap&quot;;
+
+        default_layer {
+            bindings = &lt;
+                &amp;kp Q  &amp;kp W  &amp;kp E  &amp;kp R  &amp;kp T      &amp;kp Y  &amp;kp U  &amp;kp I  &amp;kp O  &amp;kp P
+                &amp;kp A  &amp;kp S  &amp;kp D  &amp;kp F  &amp;kp G      &amp;kp H  &amp;kp J  &amp;kp K  &amp;kp L  &amp;kp SEMI
+            &gt;;
+        };
+    };
+};</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>With only 42 keys, everything else (numbers, symbols, arrows, function keys) lives on <strong>layers</strong> that you reach with a held thumb key. Getting used to that is the real learning curve of a Corne-style board.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Hand-wired or PCB?</h2>
+
+        <p>The video's argument is cost and accessibility: a hand-wired board needs only switches, diodes, wire, two controllers, batteries and a case, and no PCB order. The price is time and patience (every joint is yours) and a less tidy result than a printed board. A PCB build is faster and neater but costs more and needs the board design to match your switches and controller. Both end up with the same electrical matrix.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Checklist before building one</h2>
+
+        <ul>
+            <li><strong>Layout:</strong> 42 keys (Corne), or fewer or more. Fewer keys means more layers.</li>
+            <li><strong>Switches and keycaps:</strong> low-profile and standard MX switches use different spacing and keycaps, so pick the family first.</li>
+            <li><strong>Controllers:</strong> wireless builds need a Bluetooth chip such as the nRF52840 boards in the video; check that your firmware target exists for the exact board.</li>
+            <li><strong>Power:</strong> a small battery per half, ideally with a power switch.</li>
+            <li><strong>Case:</strong> 3D-printed, laser-cut or bought. The case has to match the switch type.</li>
+            <li><strong>Tools:</strong> soldering iron, flux, wire, diodes (one per switch), and a way to test each key before closing the case.</li>
+        </ul>
+        <p>Sources: <a href="https://www.youtube.com/watch?v=VS1WQ7kv4qA" target="_blank" rel="noopener">the video</a>, <a href="https://www.instructables.com/Budget-DIY-Wireless-Split-Keyboard-With-ZMK/" target="_blank" rel="noopener">the Instructables guide</a> and <a href="https://hackaday.com/2025/06/18/split-keyboard-uses-no-pcb" target="_blank" rel="noopener">Hackaday's write-up</a>.</p>
+        <p>Next hardware post: <a href="3DPrinters.html">a deep dive into 3D printers</a>.</p>
+
+    </section>
+
+    <footer>
+        <p style="color: var(--text-color-bright);">08-12-2026</p>
+    </footer>
+</main>
+
+<div style="text-align:center; margin-top:1rem">
+    <a href="PSVitaJailbreak.html" class="cta-button">Previous</a>
+    <a href="../Blog.html" class="cta-button secondary">Entries</a>
+    <a href="3DPrinters.html" class="cta-button">Next</a>
+</div>
+
+</body>
+</html>
