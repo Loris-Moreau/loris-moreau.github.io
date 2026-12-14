@@ -1,116 +1,154 @@
-﻿/* 
-    Initialize all carousels on the page.
-    Each carousel gets its own state and timer so multiple instances work independently. 
+/*
+    Showcase carousels.
+    Each .showcase-carousel gets its own state, so several can live on one page.
+
+    - arrows, dots, keyboard (left/right) and swipe navigation
+    - autoplay is on; it pauses while the pointer or keyboard focus is inside
+      the carousel, while it is off screen, and while the tab is hidden
+    - slides that contain a <video> only play while they are the visible slide
 */
 (function () {
-    const CAROUSEL_SELECTOR = '.showcase-carousel';
+    'use strict';
+
     const AUTOPLAY_MS = 4500;
 
-    // Initialize a single carousel element
     function initCarousel(carousel) {
-    const track = carousel.querySelector('.carousel-track');
-    const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
-    const prevBtn = carousel.querySelector('.carousel-button.prev');
-    const nextBtn = carousel.querySelector('.carousel-button.next');
-    const dotsContainer = carousel.querySelector('.carousel-dots');
+        const track = carousel.querySelector('.carousel-track');
+        const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+        const prevBtn = carousel.querySelector('.carousel-button.prev');
+        const nextBtn = carousel.querySelector('.carousel-button.next');
+        const dotsContainer = carousel.querySelector('.carousel-dots');
 
-    if (!track || slides.length === 0) return; // guard for malformed markup
+        if (!track || slides.length === 0) return; // malformed markup
 
-    // state unique to this carousel instance
-    let current = 0;
-    let isMoving = false;
-    let startX = 0;
-    let currentTranslate = 0;
-    let autoplayId = null;
+        const multiple = slides.length > 1;
+        const videos = slides.map(s => s.querySelector('video'));
+        let current = 0;
+        let hovered = false;
+        let focused = false;
+        let onScreen = !('IntersectionObserver' in window); // assume visible without the API
+        let timer = null;
 
-    // build dots if not present
-    // (if your markup already includes dot buttons, adapt this)
-    dotsContainer.innerHTML = '';
-    slides.forEach((_, i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.setAttribute('aria-label', `Go to slide ${i + 1}`);
-    btn.dataset.index = i;
-    btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    dotsContainer.appendChild(btn);
-});
-    const dots = Array.from(dotsContainer.querySelectorAll('button'));
+        if (!multiple) {
+            [prevBtn, nextBtn, dotsContainer].forEach(el => { if (el) el.hidden = true; });
+        }
 
-    function goTo(index, withTransition = true) {
-    // clamp/cycle index
-    current = (index + slides.length) % slides.length;
-    if (!withTransition) track.style.transition = 'none';
-    else track.style.transition = '';
-    const x = -current * 100;
-    track.style.transform = `translateX(${x}%)`;
-    dots.forEach((d, i) => d.setAttribute('aria-pressed', i === current ? 'true' : 'false'));
-}
+        let dots = [];
+        if (dotsContainer && multiple) {
+            dotsContainer.textContent = '';
+            slides.forEach((_, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('aria-label', `Go to slide ${i + 1}`);
+                btn.dataset.index = String(i);
+                dotsContainer.appendChild(btn);
+            });
+            dots = Array.from(dotsContainer.querySelectorAll('button'));
+        }
 
-    // event handlers
-    if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
-    if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
-    dots.forEach(dot => dot.addEventListener('click', (e) => goTo(Number(e.currentTarget.dataset.index))));
+        // Only the visible slide's video plays, and only while the carousel is on screen
+        function syncVideos() {
+            const play = onScreen && !document.hidden;
+            videos.forEach((v, i) => {
+                if (!v) return;
+                if (play && i === current) {
+                    if (v.paused) {
+                        const p = v.play();
+                        if (p && p.catch) p.catch(() => {});
+                    }
+                } else if (!v.paused) {
+                    v.pause();
+                }
+            });
+        }
 
-    // keyboard navigation on this carousel
-    carousel.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
-});
+        function goTo(index, withTransition = true) {
+            current = (index + slides.length) % slides.length;
+            track.style.transition = withTransition ? '' : 'none';
+            track.style.transform = `translateX(${-current * 100}%)`;
+            slides.forEach((s, i) => s.setAttribute('aria-hidden', i === current ? 'false' : 'true'));
+            dots.forEach((d, i) => d.setAttribute('aria-pressed', i === current ? 'true' : 'false'));
+            syncVideos();
+        }
 
-    // touch / swipe support (scoped to this track)
-    track.addEventListener('touchstart', (e) => {
-    startX = e.touches[0].clientX;
-    currentTranslate = -current * carousel.offsetWidth;
-    track.style.transition = 'none';
-    isMoving = true;
-}, { passive: true });
+        function syncAutoplay() {
+            const shouldRun = multiple && !hovered && !focused && onScreen && !document.hidden;
+            if (shouldRun && !timer) {
+                timer = setInterval(() => goTo(current + 1), AUTOPLAY_MS);
+            } else if (!shouldRun && timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            track.setAttribute('aria-live', timer ? 'off' : 'polite');
+            syncVideos();
+        }
 
-    track.addEventListener('touchmove', (e) => {
-    if (!isMoving) return;
-    const dx = e.touches[0].clientX - startX;
-    const pct = (currentTranslate + dx) / carousel.offsetWidth * 100;
-    track.style.transform = `translateX(${pct}%)`;
-}, { passive: true });
+        if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+        dots.forEach(dot => dot.addEventListener('click', e => goTo(Number(e.currentTarget.dataset.index))));
 
-    track.addEventListener('touchend', (e) => {
-    if (!isMoving) return;
-    isMoving = false;
-    const endX = (e.changedTouches && e.changedTouches[0].clientX) || startX;
-    const dx = endX - startX;
-    const threshold = Math.max(20, carousel.offsetWidth * 0.12);
-    if (dx < -threshold) goTo(current + 1);
-    else if (dx > threshold) goTo(current - 1);
-    else goTo(current); // snap back
-});
+        carousel.tabIndex = 0;
+        carousel.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+        });
 
-    // autoplay controls unique per-instance
-    function stopAutoplay() { if (autoplayId) { clearInterval(autoplayId); autoplayId = null; } }
-    function startAutoplay() { stopAutoplay(); autoplayId = setInterval(() => goTo(current + 1), AUTOPLAY_MS); }
+        carousel.addEventListener('mouseenter', () => { hovered = true; syncAutoplay(); });
+        carousel.addEventListener('mouseleave', () => { hovered = false; syncAutoplay(); });
+        carousel.addEventListener('focusin', () => { focused = true; syncAutoplay(); });
+        carousel.addEventListener('focusout', e => {
+            // still inside the carousel (moving between its buttons)? keep it paused
+            focused = carousel.contains(e.relatedTarget);
+            syncAutoplay();
+        });
+        document.addEventListener('visibilitychange', syncAutoplay);
 
-    // pause on hover/focus for this carousel
-    carousel.addEventListener('mouseenter', stopAutoplay);
-    carousel.addEventListener('mouseleave', startAutoplay);
-    carousel.addEventListener('focusin', stopAutoplay);
-    carousel.addEventListener('focusout', startAutoplay);
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                onScreen = entries[entries.length - 1].isIntersecting;
+                syncAutoplay();
+            }, { threshold: 0.25 }).observe(carousel);
+        }
 
-    // make carousel focusable for keyboard navigation
-    carousel.tabIndex = 0;
+        // ---- swipe (horizontal only; vertical gestures scroll the page) ----
+        let startX = 0, startY = 0, axis = null, swiping = false;
 
-    // keep layout in sync when window resizes
-    window.addEventListener('resize', () => goTo(current, false));
+        track.addEventListener('touchstart', e => {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            axis = null;
+            swiping = true;
+            track.style.transition = 'none';
+        }, { passive: true });
 
-    // initial position and start autoplay
-    goTo(0, false);
-    startAutoplay();
+        track.addEventListener('touchmove', e => {
+            if (!swiping) return;
+            const dx = e.touches[0].clientX - startX;
+            const dy = e.touches[0].clientY - startY;
+            if (axis === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+                axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+            }
+            if (axis !== 'x') return;
+            const pct = (-current * carousel.offsetWidth + dx) / carousel.offsetWidth * 100;
+            track.style.transform = `translateX(${pct}%)`;
+        }, { passive: true });
 
-    // return a cleanup function if you ever need to destroy the instance
-    return () => {
-    stopAutoplay();
-    // remove listeners if necessary (not implemented here)
-};
-}
+        function endSwipe(e) {
+            if (!swiping) return;
+            swiping = false;
+            const touch = e.changedTouches && e.changedTouches[0];
+            const dx = touch ? touch.clientX - startX : 0;
+            const threshold = Math.max(20, carousel.offsetWidth * 0.12);
+            if (axis === 'x' && dx < -threshold) goTo(current + 1);
+            else if (axis === 'x' && dx > threshold) goTo(current - 1);
+            else goTo(current); // snap back
+        }
+        track.addEventListener('touchend', endSwipe);
+        track.addEventListener('touchcancel', endSwipe);
 
-    // find all carousels and initialize each
-    const carousels = Array.from(document.querySelectorAll(CAROUSEL_SELECTOR));
-    carousels.forEach(initCarousel);
+        goTo(0, false);
+        syncAutoplay();
+    }
+
+    document.querySelectorAll('.showcase-carousel').forEach(initCarousel);
 })();
