@@ -1,78 +1,74 @@
 /*
-  SidebarToc.js — shared sidebar TOC behaviour
-  Works on both Resources.html and Blog.html
+  SidebarToc.js - sidebar table of contents for Blog.html and Resources.html
 
-  Resources: has a #toc sentinel section
-    → sidebar starts hidden, fades in once #toc scrolls off screen,
-      fades out again when #toc comes back into view.
-
-  Blog: no #toc sentinel
-    → sidebar is always visible (CSS controls it via media query only).
-
-  Active link highlighting works on any page regardless of whether
-  the anchor targets are <section>, <div>, <h2>, or any other element
-  — it simply looks up each href ID in the DOM directly.
+  - Resources has a top #toc section. While it is on screen the sidebar stays
+    hidden, and it slides in once #toc scrolls off. When #toc is not rendered
+    (wide screens hide it with CSS) the sidebar is simply always visible.
+  - The active link is the last target whose top edge has passed a line at 25%
+    of the viewport height. Targets can be sections, divs or headings.
 */
 (function () {
+    'use strict';
+
     const sidebar = document.getElementById('toc-sidebar');
-    if (!sidebar) return; // nothing to do if there's no sidebar
+    if (!sidebar) return;
 
-    const sideLinks = sidebar.querySelectorAll('a[href^="#"]');
-
-    // ── 1. Show / hide (Resources only) ──────────────────────────────
-    // If the page has a #toc sentinel, start the sidebar hidden and
-    // reveal it once that section scrolls off screen.
+    // ---- 1. show / hide (Resources only) -------------------------------
     const topToc = document.getElementById('toc');
-    if (topToc) {
-        // Add hide-until-scroll state — toggled by the observer below
+    if (topToc && 'IntersectionObserver' in window) {
         sidebar.classList.add('hide-until-scroll');
         new IntersectionObserver(
-            ([entry]) => sidebar.classList.toggle('visible', !entry.isIntersecting),
+            ([entry]) => {
+                // a display:none sentinel never intersects: treat it as "scrolled past"
+                const rendered = topToc.getClientRects().length > 0;
+                sidebar.classList.toggle('visible', !rendered || !entry.isIntersecting);
+            },
             { threshold: 0 }
         ).observe(topToc);
     }
-    // No topToc → sidebar stays in its default (visible) CSS state
 
-    // ── 2. Active link highlighting ───────────────────────────────────
-    // Build the target list from the sidebar hrefs, not from a CSS
-    // selector, so it works with <section>, <div>, <h2>, etc.
-    const linkMap = {};  // id → <a> in sidebar
-    const targets = []; // DOM elements to observe
+    // ---- 2. active link ------------------------------------------------
+    const links = Array.from(sidebar.querySelectorAll('a[href^="#"]'));
+    const items = links
+        .map(a => ({ a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+        .filter(item => item.el)
+        .sort((x, y) => (x.el.compareDocumentPosition(y.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1);
 
-    sideLinks.forEach(a => {
-        const id = a.getAttribute('href').slice(1); // strip leading '#'
-        const el = document.getElementById(id);
-        if (el) {
-            linkMap[id] = a;
-            targets.push(el);
+    if (items.length === 0) return;
+
+    let activeItem = null;
+    let ticking = false;
+
+    function keepLinkInView(a) {
+        // scroll only the sidebar, never the page
+        const top = a.offsetTop;
+        const bottom = top + a.offsetHeight;
+        if (top < sidebar.scrollTop) sidebar.scrollTop = top - 8;
+        else if (bottom > sidebar.scrollTop + sidebar.clientHeight) sidebar.scrollTop = bottom - sidebar.clientHeight + 8;
+    }
+
+    function update() {
+        ticking = false;
+        const line = window.innerHeight * 0.25;
+        let found = null;
+        for (const item of items) {
+            if (item.el.getBoundingClientRect().top <= line) found = item;
+            else break;
         }
-    });
+        if (found === activeItem) return;
+        activeItem = found;
+        links.forEach(a => a.classList.remove('active'));
+        if (found) {
+            found.a.classList.add('active');
+            keepLinkInView(found.a);
+        }
+    }
 
-    if (targets.length === 0) return; // nothing to observe
+    function onScroll() {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }
 
-    // Track the intersection ratio of every target
-    const ratios = {};
-
-    const obs = new IntersectionObserver(
-        entries => {
-            // Update stored ratios
-            entries.forEach(e => { ratios[e.target.id] = e.intersectionRatio; });
-
-            // The target with the highest visible ratio becomes active
-            let bestId = null, bestVal = -1;
-            for (const [id, r] of Object.entries(ratios)) {
-                if (r > bestVal) { bestVal = r; bestId = id; }
-            }
-
-            // Update .active class and keep that link visible in the sidebar
-            sideLinks.forEach(a => a.classList.remove('active'));
-            if (bestId && linkMap[bestId]) {
-                linkMap[bestId].classList.add('active');
-                linkMap[bestId].scrollIntoView({ block: 'nearest' });
-            }
-        },
-        { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] }
-    );
-
-    targets.forEach(el => obs.observe(el));
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
 })();
