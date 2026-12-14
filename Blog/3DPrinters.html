@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>3D Printers - a deep dive</title>
+    <link rel="icon" type="image/webp" href="../Images/icon.webp">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Loris Moreau">
+    <meta name="description" content="A deep dive into FDM 3D printers: motion systems, step resolution, hotend and flow maths, slicers, materials, Marlin vs Klipper and input shaping.">
+    <link rel="canonical" href="https://loris-moreau.github.io/Blog/3DPrinters.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="3D Printers - a deep dive">
+    <meta property="og:description" content="A deep dive into FDM 3D printers: motion systems, step resolution, hotend and flow maths, slicers, materials, Marlin vs Klipper and input shaping.">
+    <meta property="og:url" content="https://loris-moreau.github.io/Blog/3DPrinters.html">
+
+    <link rel="stylesheet" href="../Styles/style.css">
+    <link rel="stylesheet" href="../Styles/Code-Quote.css">
+</head>
+
+<body>
+<main id="BlogPost" class="post">
+    <header>
+        <nav style="margin: 0 auto 2em auto;">
+            <ul>
+                <li><a href="../Blog.html">Back</a></li>
+                <li><a href="../index.html">Main</a></li>
+                <li><a href="../Blog.html">Blog</a></li>
+                <li><a href="../Resources.html">Resources</a></li>
+            </ul>
+        </nav>
+
+        <div class="flex-container">
+            <div class="text-container">
+                <h1 style="padding-top: 0">3D Printers: a Deep Dive</h1>
+                <p>From G-code to plastic: motion systems, the maths of steps and flow, hotends, materials, firmware and the usual failure modes.</p>
+                <p>
+                <a target="_blank" rel="noopener" href="https://www.3dnatives.com/en/cartesian-vs-core-xy-delta-polar-comparing-fdm-motion-systems-070820255/" class="cta-button">Motion systems compared</a>
+                <a target="_blank" rel="noopener" href="https://all3dp.com/2/cartesian-3d-printer-delta-scara-belt-corexy-polar/" class="cta-button secondary">Types of printers (All3DP)</a>
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: dodgerblue">The pipeline: from an idea to a plastic part</h2>
+
+        <p>Most hobby 3D printers use <strong>FDM / FFF</strong> (fused deposition modelling): plastic filament is pushed into a heated nozzle and laid down in thin lines, one layer at a time. Everything else in this post is a way of doing that more precisely, faster or with fewer failures.</p>
+        <ol>
+            <li><strong>Model:</strong> a 3D model from CAD or a download, exported as STL or 3MF.</li>
+            <li><strong>Slicer:</strong> software cuts the model into layers and plans the nozzle path, speeds, temperatures and supports.</li>
+            <li><strong>G-code:</strong> the slicer outputs a text file of machine commands.</li>
+            <li><strong>Firmware:</strong> the printer's controller reads the G-code and drives motors and heaters.</li>
+        </ol>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>G-code, a tiny example</p></div>
+                <div class="Sconsole">
+<pre><code>G28                      ; home all axes
+M140 S60                 ; bed to 60 C (don&#x27;t wait)
+M104 S210                ; hotend to 210 C (don&#x27;t wait)
+M190 S60                 ; wait for the bed
+M109 S210                ; wait for the hotend
+G92 E0                   ; reset the extruder position
+G1 X10 Y10 Z0.2 F3000    ; move to the start point
+G1 X60 Y10 E2.0 F1200    ; draw a line while extruding</code></pre>
+                </div>
+            </div>
+        </div>
+
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Motion systems (kinematics)</h2>
+
+        <p>"Kinematics" is how the machine moves the nozzle relative to the bed. Almost all of them still describe positions in X, Y and Z; what differs is which parts move.</p>
+        <ul>
+            <li><strong>Cartesian, "bed slinger":</strong> the bed moves along Y while the toolhead moves along X on a gantry. It is the classic, simple, cheap layout (a build plate that sweeps back and forth, so it needs front-to-back room).</li>
+            <li><strong>CoreXY:</strong> two fixed motors and a crossed belt loop move the toolhead in X and Y together, so the motors do not ride along with the print head. Less moving mass allows higher acceleration, and the bed only moves in Z, which suits tall prints and enclosures.</li>
+            <li><strong>Delta:</strong> three arms suspend the nozzle; recognisable at a glance and tall and fast, but with less intuitive maths.</li>
+            <li><strong>Others:</strong> SCARA, polar and belt printers also exist, with their own trade-offs.</li>
+        </ul>
+        <p>More detail in <a href="https://www.3dnatives.com/en/cartesian-vs-core-xy-delta-polar-comparing-fdm-motion-systems-070820255/" target="_blank" rel="noopener">3DNatives' comparison</a> and <a href="https://all3dp.com/2/cartesian-3d-printer-delta-scara-belt-corexy-polar/" target="_blank" rel="noopener">All3DP's guide to printer types</a>. A CoreXY label alone does not make a better printer; stiffness, moving mass and tuning matter as much.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Resolution: the maths of a step</h2>
+
+        <p>A stepper motor takes 200 full steps per revolution (1.8° each), and modern drivers split each one into 16 microsteps. A belt axis with a 20-tooth pulley and a 2 mm pitch GT2 belt moves 40 mm per revolution:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Steps per millimetre</p></div>
+                <div class="Sconsole">
+<pre><code>steps per revolution = 200 * 16        = 3200
+mm per revolution    = 20 teeth * 2 mm = 40
+steps per mm         = 3200 / 40       = 80
+smallest step        = 1 / 80          = 0.0125 mm</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>So positioning is far finer than the nozzle itself. What limits print quality in practice is mechanical: belt tension, frame stiffness, backlash and vibration, not the step size.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Hotend and extruder</h2>
+
+        <p>The <strong>extruder</strong> is a geared motor that pushes filament; the <strong>hotend</strong> melts it and forces it through the <strong>nozzle</strong>. A heat break keeps the cold upper part cold so the filament only melts at the bottom. A thermistor measures temperature and the controller holds it with a PID loop.</p>
+        <p>With a <strong>direct-drive</strong> extruder the motor sits right above the hotend; with a <strong>Bowden</strong> setup it is fixed to the frame and a tube carries the filament, which lightens the toolhead but makes the flow less responsive.</p>
+        <p>The number that sets the speed limit is <strong>volumetric flow</strong>, the volume of plastic per second, not the speed in mm/s:</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Flow and feed rate (1.75 mm filament)</p></div>
+                <div class="Sconsole">
+<pre><code>flow   = line width * layer height * speed
+       = 0.4 mm * 0.2 mm * 100 mm/s = 8 mm^3/s
+
+filament area = pi * (1.75 / 2)^2 = 2.405 mm^2
+feed rate     = flow / area       = 8 / 2.405 = 3.33 mm/s of filament
+
+filament per mm of path = (0.4 * 0.2) / 2.405 = 0.033 mm  (simplified model)</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>If the hotend cannot melt that much plastic per second, the print under-extrudes however fast the motors can move. That is why "high-flow" hotends and heaters exist. Real slicers use a slightly rounded line cross-section, so their numbers differ a little from this simplified model.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">What the slicer decides</h2>
+
+        <ul>
+            <li><strong>Layer height:</strong> thinner is smoother and slower. A common range is 0.1 to 0.3 mm for a 0.4 mm nozzle.</li>
+            <li><strong>Walls (perimeters) and infill:</strong> walls carry most of a part's strength; infill is mostly there to support the top layers.</li>
+            <li><strong>Supports:</strong> needed for steep overhangs, and the main source of rough surfaces.</li>
+            <li><strong>Retraction:</strong> pulling filament back before a travel move, to limit stringing.</li>
+            <li><strong>Speed and acceleration:</strong> bounded by the flow limit above and by the printer's vibration behaviour.</li>
+        </ul>
+        <p>Popular slicers are Cura, PrusaSlicer and OrcaSlicer; they all produce G-code like the example earlier.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Materials</h2>
+
+        <p>The main practical difference between plastics is the temperature at which they soften, called the glass transition temperature, and how they behave when cooling.</p>
+        <ul>
+            <li><strong>PLA:</strong> easy and low-warp, but softens at roughly 55 to 60 °C, so a part left in a hot car can deform. Typically printed around 190 to 220 °C.</li>
+            <li><strong>PETG:</strong> tougher and softens around 80 °C. Prone to stringing, and it absorbs moisture. Typically 220 to 250 °C.</li>
+            <li><strong>ABS and ASA:</strong> soften around 100 °C, but they shrink and warp as they cool, so they need a heated bed and usually an enclosure. They also give off fumes, so ventilate.</li>
+            <li><strong>TPU:</strong> flexible; prints best slowly, ideally with direct-drive.</li>
+        </ul>
+        <p>Temperatures here are typical ranges; follow the manufacturer's recommended range for the specific spool. Many filaments absorb moisture from the air, which causes popping, stringing and weak parts, so dry them or store them sealed.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Firmware and tuning</h2>
+
+        <p>Two firmware families dominate. <strong>Marlin</strong> runs everything, including motion planning, on the printer's own controller board. <strong>Klipper</strong> moves the planning to a separate computer (a Raspberry Pi, for example) and leaves the microcontroller to execute step timings, which allows more complex calculations and a text configuration file you edit and reload.</p>
+        <p>A fast printer shakes. When the toolhead changes direction, the frame rings, and the pattern shows up as ripples ("ringing", "ghosting") on the surface. <strong>Input shaping</strong> measures the frame's resonant frequency, often with an accelerometer, and shapes the motion commands so they do not excite it. Klipper supports it, and recent Marlin versions do too.</p>
+
+        <div class="snippet">
+            <div class="Swindow">
+                <div class="Swindow-title"><p>Klipper config, input shaping (example values)</p></div>
+                <div class="Sconsole">
+<pre><code>[input_shaper]
+shaper_freq_x: 60
+shaper_type_x: mzv
+shaper_freq_y: 45
+shaper_type_y: mzv</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p>The other tuning step that matters most is the <strong>first layer</strong>. If it does not stick evenly, nothing built on top of it will be good, which is why most printers add mesh bed levelling, a probe that measures the bed's height at many points and lets the firmware compensate.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: royalblue">Resin printers (MSLA)</h2>
+
+        <p>Resin printers work differently: a UV light shines through an LCD that acts as a mask, curing a thin layer of liquid photopolymer at a time. They resolve much finer detail than FDM, but the parts need washing and UV post-curing, the resin is a skin irritant, and the process is messier. Wear gloves, work in a ventilated space, and never pour resin down the drain.</p>
+
+    </section>
+
+    <section>
+        <h2 class="underline" style="text-decoration-color: cadetblue">Common failures and what causes them</h2>
+
+        <ul>
+            <li><strong>Warping / lifting corners:</strong> uneven cooling or poor bed adhesion; fix with a clean bed, enough bed temperature, and an enclosure for ABS or ASA.</li>
+            <li><strong>Stringing:</strong> plastic oozing during travel moves; adjust retraction and temperature, and dry the filament.</li>
+            <li><strong>Under-extrusion:</strong> a partial clog, worn nozzle, or asking for more flow than the hotend can melt.</li>
+            <li><strong>Layer shifts:</strong> missed motor steps from a collision, loose belts or too much acceleration.</li>
+            <li><strong>Ringing:</strong> vibration after direction changes; reduce acceleration or use input shaping.</li>
+        </ul>
+        <p>One safety note: a printer is a heater left running unattended. Make sure the firmware's thermal-runaway protection is enabled, and do not leave a machine you have modified, or one without it, printing alone.</p>
+        <p>Sources: <a href="https://www.3dnatives.com/en/cartesian-vs-core-xy-delta-polar-comparing-fdm-motion-systems-070820255/" target="_blank" rel="noopener">3DNatives</a> and <a href="https://all3dp.com/2/cartesian-3d-printer-delta-scara-belt-corexy-polar/" target="_blank" rel="noopener">All3DP</a> for motion systems; the rest is standard FDM practice.</p>
+        <p>Previous: <a href="SplitKeyboard.html">Split Keyboard</a>.</p>
+
+    </section>
+
+    <footer>
+        <p style="color: var(--text-color-bright);">08-12-2026</p>
+    </footer>
+</main>
+
+<div style="text-align:center; margin-top:1rem">
+    <a href="SplitKeyboard.html" class="cta-button">Previous</a>
+    <a href="../Blog.html" class="cta-button secondary">Entries</a>
+</div>
+
+</body>
+</html>
