@@ -1,28 +1,30 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>Blog template</title>
-    <link rel="icon" type="image/x-icon" href="../Images/RayTracing/computeShaderRenderCornellSmol.webp">
+    <meta charset="UTF-8">
+    <title>POST TITLE | Loris Moreau</title>
+    <link rel="icon" type="image/webp" href="../Images/icon.webp">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, noai, noimageai">
+    <meta name="tdm-reservation" content="1">
     <meta name="author" content="Loris Moreau">
-    <meta name="description" content="Raytracing Blog">
-    <meta name="keywords" content="Showcase, Loris, Moreau, Loris Moreau, Programmer, coding adventure, Blog, Post, Raytracing, C++, CPP, Raytracing in one weekend, Optimization, optimized, optimizing, Compute, shaders, Compute Shader, multi threading, Hyper threading, SIMD, optimizing a raytracer, raytracer optimization, efficient raytracing, efficient raytracer, optimized raytracing, improving raytracer performance, performance">
+    <meta name="description" content="ONE SENTENCE (about 150 characters) describing the post.">
+    <link rel="canonical" href="https://loris-moreau.github.io/Blog/POST_FILE_NAME.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="POST TITLE | Loris Moreau">
+    <meta property="og:description" content="ONE SENTENCE (about 150 characters) describing the post.">
+    <meta property="og:url" content="https://loris-moreau.github.io/Blog/POST_FILE_NAME.html">
 
-    <!-- Styles -->
     <link rel="stylesheet" href="../Styles/style.css">
     <link rel="stylesheet" href="../Styles/Code-Quote.css">
-
+    <!-- Only needed when the post uses a carousel -->
     <script src="../Scripts/Carousel.js" defer></script>
 </head>
 
 <body>
-<!-- Main of the post -->
 <main id="BlogPost" class="post">
-    <!-- Top showcase: carousel + short intro in a flex row -->
-    <header >
-        <!-- Section 1 Navbar -->
-        <nav style="margin: 0 auto 2em auto;">
+    <header>
+        <nav aria-label="Main" style="margin: 0 auto 2em auto;">
             <ul>
                 <li><a href="../Blog.html">Back</a></li>
                 <li><a href="../index.html">Main</a></li>
@@ -31,162 +33,95 @@
             </ul>
         </nav>
 
-        <!-- Carousel (only when necessary) -->
+        <!-- OPTIONAL carousel: delete this comment markers to use it (also keep the Carousel.js script tag in <head>).
+             Put the carousel left of .text-container, inside the same .flex-container.
         <div class="flex-container">
-            <div class="showcase-carousel" role="region" aria-label="Showcase carousel">
-                <button class="carousel-button prev" aria-label="Previous slide">&larr;</button>
+            <div class="showcase-carousel" role="region" aria-label="Screenshots of POST TITLE">
+                <button type="button" class="carousel-button prev" aria-label="Previous slide">&larr;</button>
                 <div class="carousel-viewport">
                     <div class="carousel-track">
-                        <div class="carousel-slide">
-                            <img loading="lazy" src="../Images/JupiPipebomb.webp" alt="Compute Shader B2">
-                        </div>
-                        <div class="carousel-slide">
-                            <img loading="lazy" src="../Images/Suprise.webp" alt="Final Render of Book 2">
-                        </div>
-                        <div class="carousel-slide">
-                            <img loading="lazy" src="../Images/Tenma.webp" alt="Compute Shader Cornell">
-                        </div>
-                        <div class="carousel-slide">
-                            <img loading="lazy" src="../Images/Minto.webp" alt="Compute Shader B2">
-                        </div>
+                        <div class="carousel-slide"><img loading="lazy" src="../Images/IMAGE_1.webp" alt="Describe image 1"></div>
+                        <div class="carousel-slide"><img loading="lazy" src="../Images/IMAGE_2.webp" alt="Describe image 2"></div>
                     </div>
                 </div>
-                <button class="carousel-button next" aria-label="Next slide">&rarr;</button>
+                <button type="button" class="carousel-button next" aria-label="Next slide">&rarr;</button>
                 <div class="carousel-dots" aria-hidden="false"></div>
             </div>
+        </div>
+        -->
 
-            <!-- Intro / author column -->
+        <div class="flex-container">
             <div class="text-container">
-                <h1>Making a Template</h1>
-                <p>I'm Loris Moreau. here is my Template for <strong>Blog Posts</strong> - using Html, CSS & a bit of java, but mostly tears.</p>
-                
-                <p><a target="_blank" href="https://github.com/Loris-Moreau" class="cta-button">GitHub Repository</a></p>
+                <h1 style="padding-top: 0">POST TITLE</h1>
+                <p>One or two sentences of introduction.</p>
+                <p><a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau" class="cta-button">GitHub Repository</a></p>
             </div>
         </div>
     </header>
 
-    <!-- Section 1 -->
     <section>
-        <div>
-            <h2 class="underline" style="text-decoration-color: dodgerblue">Blog Posts</h2>
-            <p>Template Template Template Template Template Template Template Template Template Template Template Template </p>
-            <p>Template Template Template Template Template Template Template Template Template Template Template Template </p>
-            <p>Template Template Template Template Template Template Template Template Template Template Template Template </p>
-            <p>Template Template Template Template Template Template Template Template Template Template Template Template </p>
-            
-            <p></p>
-            
-            <h2 class="underline" style="text-decoration-color: cadetblue">State of the art</h2>
-            <p>Template Template Template Template Template Template Template Template Template Template Template Template </p>
-            <p>Template Template Template Template Template Template Template Template Template Template Template Template </p>
-            <p>Template Template Template Template Template Template Template Template Template Template Template Template </p>
-        </div>
-        
-        <p></p>
-        
+        <h2 class="underline" style="text-decoration-color: dodgerblue">Section title</h2>
+        <p>Write the text of the section here. Paragraphs are centred; keep them short.</p>
+        <ul>
+            <li>Lists work inside sections.</li>
+            <li>Use <code>inline code</code> for names.</li>
+        </ul>
         <figure>
-            <img loading="lazy" src="../Images/UnderConstruction.webp" alt="Final Render of Book 2" />
-            <figcaption><a href="https://github.com/Loris-Moreau/loris-moreau.github.io/blob/main/Images/UnderConstruction.webp" target="_blank">img. Source</a></figcaption>
+            <img loading="lazy" src="../Images/UnderConstruction.webp" alt="Describe what the image shows" style="width: 40%; max-width: 100%">
+            <figcaption><a href="https://example.com" target="_blank" rel="noopener">img. Source</a></figcaption>
         </figure>
     </section>
 
-    <!-- section 2 -->
     <section>
-        <h2 id="Template2" class="underline" style="text-decoration-color: royalblue">Template</h2>
-
-        <p>Template Template Template Template Template Template Template Template Template Template Template Template </p>
-
-        <figure>
-            <img width="30%" loading="lazy" src="../Images/JupiPipebomb.webp" alt="Final Render of Book 2" />
-            <figcaption><a href="https://github.com/Loris-Moreau/loris-moreau.github.io/blob/main/Images/JupiPipebomb.webp" target="_blank">img. Source</a></figcaption>
-        </figure>
-
-        <p>Things to remember</p>
-        <p>T 1</p>
-        <p>T 2</p>
-        <p>T 3</p>
-
-        <!-- Code Snippet -->
+        <h2 class="underline" style="text-decoration-color: cadetblue">Code sample</h2>
+        <p>Escape <code>&amp;</code> as <code>&amp;amp;</code> and <code>&lt;</code> as <code>&amp;lt;</code> inside the code block.</p>
         <div class="snippet">
             <div class="Swindow">
-                <div class="Swindow-title"><p>Code.h</p></div>
+                <div class="Swindow-title"><p>Example.cpp</p></div>
                 <div class="Sconsole">
-              <pre><code>// Wide vector3 struct
-struct LaneVector3
+<pre><code>#include &lt;iostream&gt;
+
+int main()
 {
-    LaneF32 x;
-    LaneF32 y;
-    LaneF32 z;
-
-    LaneVector3();
-    LaneVector3(LaneF32 x, LaneF32 y, LaneF32 z);
-    LaneVector3(float arr[3][LANE_WIDTH]);
-    LaneVector3(Vector3 vector);
-
-    LaneF32& operator[](int index);
-};</code></pre>
+    std::cout &lt;&lt; "Hello" &lt;&lt; '\n';
+    return 0;
+}</code></pre>
                 </div>
             </div>
         </div>
+        <p><strong class="quote">A takeaway can go in a quote line.</strong></p>
     </section>
 
-    <!-- Section 3 -->
-    <section>
-        <h2 id="MultiThreading" class="underline" style="text-decoration-color: royalblue">Multithreading</h2>
-        <p>Multithreading splits work across CPU cores. Raytracing is "embarrassingly parallel" - each pixel can be computed independently.</p>
-
-        <p></p>
-        
-        <figure>
-            <img width="65%" loading="lazy" src="../Images/RayTracing/40-years-processor-trend.webp" alt="40 Years Processor Trend" />
-            <figcaption><a href="https://www.karlrupp.net/2015/06/40-years-of-microprocessor-trend-data" target="_blank">img. Source</a></figcaption>
-        </figure>
-
-        <p>Work queue example</p>
-        <div class="snippet">
-            <div class="Swindow">
-                <div class="Swindow-title"><p>Work Queue</p></div>
-                <div class="Sconsole">
-<pre><code>struct WorkOrder 
-{
-    Image* image;
-    World* world;
-    uint32_t startRowIndex;
-    uint32_t endRowIndex;
-    uint32_t sampleSize;
-    uint32_t* randomState;
-};
-/* ... */</code></pre>
-                </div>
-            </div>
-        </div>
-
-        <p>Multithreading gave ~2x speedup in practice for this project (with diminishing returns past 3–4 threads).</p>
-
-        <p><strong class="quote">- Multithreading Optimized : 2 Hrs 9 Min</strong></p>
-    </section>
-
-    <!-- Conclusion -->
     <section>
         <h2 class="underline" style="text-decoration-color: royalblue">Conclusion</h2>
-
-        <p>Making Templates is great for repeatability </p>
-        <p>Final implementation: <a href="#" target="_blank">This Page</a></p>
+        <p>Close the post here. Link to related posts with relative links, for example <a href="Anneal.html">another post</a>.</p>
     </section>
 
     <footer>
-        <p style="color: var(--text-color-bright);">07-05-2025</p>
+        <p style="color: var(--text-color-bright);">DD-MM-YYYY</p>
     </footer>
-
 </main>
 
-<!-- Navigation buttons -->
-<div style="text-align:center; margin-top:1rem">
-    <a href="Ideas.html" class="cta-button">Previous</a>
+<!-- Navigation: Previous / Next follow the order of the cards in Blog.html -->
+<div style="text-align: center; margin-top: 1rem;">
+    <!-- <a href="PREVIOUS_POST.html" class="cta-button">Previous</a> -->
     <a href="../Blog.html" class="cta-button secondary">Entries</a>
-    <a href="Thoughts.html" class="cta-button">Next</a>
+    <!-- <a href="NEXT_POST.html" class="cta-button">Next</a> -->
 </div>
 
-
+<!--
+  CHECKLIST for a new post (delete this comment in the real post)
+  1. Copy this file to Blog/<Name>.html. Use CamelCase and keep the case identical everywhere (GitHub Pages is case-sensitive).
+  2. Replace every UPPERCASE placeholder: title, description, canonical, og:url, icon, h1, date (DD-MM-YYYY).
+  3. Keep exactly one <h1>. Sections use <h2>, sub-sections <h3>.
+  4. Keep the robots / tdm-reservation meta lines: they tell AI crawlers they must not use the page.
+     (This template is "noindex" and disallowed in robots.txt; do NOT copy that to a real post.)
+  5. Images: width goes in style="width: 60%", never in a width="60%" attribute (invalid). Always write alt text.
+     External links that open in a new tab need rel="noopener".
+  6. Escape & as &amp; and < as &lt; in text and in code samples.
+  7. Add a card for the post in Blog.html (in its section, in reading order), and add the URL to sitemap.xml.
+  8. Previous / Next must follow the card order in Blog.html: set this page's buttons, and update the Next button of the
+     post before it and the Previous button of the post after it.
+-->
 </body>
 </html>
