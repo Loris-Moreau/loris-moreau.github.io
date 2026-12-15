@@ -9,7 +9,7 @@ Disallow: /Blog/VFX-2.html
 Allow: /
 
 # AI crawlers, AI assistants and AI scrapers are not allowed on this site (training, search and agent fetching).
-# The list follows https://github.com/ai-robots-txt/ai.robots.txt (community maintained): update it when new bots appear.
+# The list follows https://github.com/ai-robots-txt/ai.robots.txt
 User-agent: AddSearchBot
 User-agent: AgentDataBot
 User-agent: AgentTimes
@@ -50,13 +50,13 @@ User-agent: ChatGPT Agent
 User-agent: ChatGPT-User
 User-agent: Claude-Agent
 User-agent: Claude-Code
-User-agent: Claude-SearchBot
+# User-agent: Claude-SearchBot
 User-agent: Claude-User
-User-agent: Claude-Web
+# User-agent: Claude-Web
 User-agent: ClaudeBot
 User-agent: CledaraBot
-User-agent: Cloudflare-AutoRAG
-User-agent: CloudflareBrowserRenderingCrawler
+# User-agent: Cloudflare-AutoRAG
+# User-agent: CloudflareBrowserRenderingCrawler
 User-agent: CloudVertexBot
 User-agent: Code
 User-agent: Codex
@@ -157,7 +157,6 @@ User-agent: NagetBot
 User-agent: nbot
 User-agent: netEstate Imprint Crawler
 User-agent: newsai
-User-agent: NotebookLM
 User-agent: NovaAct
 User-agent: OAI-AdsBot
 User-agent: OAI-SearchBot
