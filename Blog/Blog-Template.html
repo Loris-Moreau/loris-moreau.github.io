@@ -7,8 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noai, noimageai">
     <meta name="tdm-reservation" content="1">
-    <meta name="robots" content="noindex, noai, noimageai">
-    <meta name="tdm-reservation" content="1">
     <meta name="author" content="Loris Moreau">
     <meta name="description" content="ONE SENTENCE (about 150 characters) describing the post.">
     <link rel="canonical" href="https://loris-moreau.github.io/Blog/POST_FILE_NAME.html">
@@ -26,7 +24,7 @@
 <body>
 <main id="BlogPost" class="post">
     <header>
-        <nav aria-label="Main" style="margin: 0 auto 2em auto;">
+        <nav class="nav-spaced" aria-label="Main">
             <ul>
                 <li><a href="../Blog.html">Back</a></li>
                 <li><a href="../index.html">Main</a></li>
@@ -54,7 +52,7 @@
 
         <div class="flex-container">
             <div class="text-container">
-                <h1 style="padding-top: 0">POST TITLE</h1>
+                <h1 class="pt-0">POST TITLE</h1>
                 <p>One or two sentences of introduction.</p>
                 <p><a target="_blank" rel="noopener" href="https://github.com/Loris-Moreau" class="cta-button">GitHub Repository</a></p>
             </div>
@@ -62,7 +60,7 @@
     </header>
 
     <section>
-        <h2 class="underline" style="text-decoration-color: dodgerblue">Section title</h2>
+        <h2 class="underline uc-dodgerblue">Section title</h2>
         <p>Write the text of the section here. Paragraphs are centred; keep them short.</p>
         <ul>
             <li>Lists work inside sections.</li>
@@ -75,7 +73,7 @@
     </section>
 
     <section>
-        <h2 class="underline" style="text-decoration-color: cadetblue">Code sample</h2>
+        <h2 class="underline uc-cadetblue">Code sample</h2>
         <p>Escape <code>&amp;</code> as <code>&amp;amp;</code> and <code>&lt;</code> as <code>&amp;lt;</code> inside the code block.</p>
         <div class="snippet">
             <div class="Swindow">
@@ -95,17 +93,17 @@ int main()
     </section>
 
     <section>
-        <h2 class="underline" style="text-decoration-color: royalblue">Conclusion</h2>
+        <h2 class="underline uc-royalblue">Conclusion</h2>
         <p>Close the post here. Link to related posts with relative links, for example <a href="Anneal.html">another post</a>.</p>
     </section>
 
     <footer>
-        <p style="color: var(--text-color-bright);">DD-MM-YYYY</p>
+        <p class="bright">DD-MM-YYYY</p>
     </footer>
 </main>
 
 <!-- Navigation: Previous / Next follow the order of the cards in Blog.html -->
-<div style="text-align: center; margin-top: 1rem;">
+<div class="post-nav">
     <!-- <a href="PREVIOUS_POST.html" class="cta-button">Previous</a> -->
     <a href="../Blog.html" class="cta-button secondary">Entries</a>
     <!-- <a href="NEXT_POST.html" class="cta-button">Next</a> -->
@@ -117,10 +115,9 @@ int main()
   2. Replace every UPPERCASE placeholder: title, description, canonical, og:url, icon, h1, date (DD-MM-YYYY).
   3. Keep exactly one <h1>. Sections use <h2>, sub-sections <h3>.
   4. Keep the robots / tdm-reservation meta lines: they tell AI crawlers they must not use the page.
-     (This template is "noindex" and disallowed in robots.txt; do NOT copy that to a real post.)
   5. Images: width goes in style="width: 60%", never in a width="60%" attribute (invalid). Always write alt text.
      External links that open in a new tab need rel="noopener".
-  6. Escape & as &amp; and < as &lt; in text and in code samples.
+  6. Escape &amp; as &amp; and < as &lt; in text and in code samples.
   7. Add a card for the post in Blog.html (in its section, in reading order), and add the URL to sitemap.xml.
   8. Previous / Next must follow the card order in Blog.html: set this page's buttons, and update the Next button of the
      post before it and the Previous button of the post after it.
