@@ -4,11 +4,6 @@
     --code-text-color: rgb(25, 255, 25);
 }
 
-/* predictable sizing */
-*, *::before, *::after { 
-    box-sizing: border-box;
-}
-
 /* Code Snippet Window */
 .snippet {
     display: flex;
