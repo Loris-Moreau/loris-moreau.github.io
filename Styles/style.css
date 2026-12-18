@@ -661,3 +661,64 @@ summary:focus-visible,
 .poster-row .cta-button {
   margin: 0;
 }
+
+/* Small bold lines inside posts (side notes, sources). They used to be <h4>/<h5> tags, which skipped heading levels. */
+p.note {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 0;
+}
+p.note.note-small {
+  font-size: 0.83em;
+}
+/* Quote titles that look like an h3 but sit directly under the page h1 */
+.as-h3 {
+  font-size: 1.17em;
+  padding-top: 0.75em;
+  margin: 0;
+}
+
+/* Utility classes: they replace inline styles that were repeated across many pages */
+.pad-0  { padding: 0 !important; }
+.pad-1  { padding: 1px !important; }
+.pad-2  { padding: 2px !important; }
+.pad-5  { padding: 5px !important; }
+.pad-15 { padding: 15px !important; }
+.pt-0   { padding-top: 0 !important; }
+.bright { color: var(--text-color-bright) !important; }
+.uc-royalblue  { text-decoration-color: royalblue !important; }
+.uc-dodgerblue { text-decoration-color: dodgerblue !important; }
+.uc-cadetblue  { text-decoration-color: cadetblue !important; }
+.uc-darkblue   { text-decoration-color: darkblue !important; }
+.c-limegreen { color: limegreen !important; }
+.c-dodgerblue { color: dodgerblue !important; }
+.c-hotpink { color: hotpink !important; }
+.nav-spaced { margin: 0 auto 2em auto !important; }
+.post-nav { text-align: center !important; margin-top: 1rem !important; }
+
+/* Long identifiers in inline code (for example Class::method names) may wrap on narrow screens */
+p code, li code {
+  overflow-wrap: anywhere;
+}
+
+/* Very narrow phones (320px): let the navigation wrap instead of overflowing */
+@media (max-width: 340px) {
+  nav ul {
+    flex-wrap: wrap;
+    gap: 0.5em 1.25em;
+  }
+}
+
+/* Never let a long unbreakable string (a path, a URL) push the page wider than the screen */
+body {
+  overflow-wrap: break-word;
+}
+
+/* On phones the Top button is full width: it must not get the side margins of the footer links (it overflowed) */
+@media (max-width: 640px) {
+  footer .cta-button {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
